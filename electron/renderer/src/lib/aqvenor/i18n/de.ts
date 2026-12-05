@@ -237,7 +237,15 @@ export const de: Dictionary = {
   "run.review": "Review",
 
   /* composer */
-  "composer.placeholder": "Frag Aqvenor… {0}",
+  "composer.placeholder": "",
+  "composer.inputLabel": "Nachricht",
+  "reasoning.title": "Denktiefe",
+  "reasoning.minimal": "Minimal",
+  "reasoning.low": "Niedrig",
+  "reasoning.medium": "Mittel",
+  "reasoning.high": "Hoch",
+  "reasoning.max": "Maximal",
+  "reasoning.reset": "Standard wiederherstellen",
   "composer.enterHint": "Enter sendet · Shift+Enter für eine neue Zeile",
   "composer.agentOff": "Agent aus",
   "composer.attach": "Dateien anhängen",

@@ -270,6 +270,7 @@ export function mapDetail(detail: ServerConversationDetail): { messages: Message
    so the caller supplies the mode it remembers for this conversation id; an
    unknown one stays undefined and reads as "chat" via sessionModeOf. */
 function mapSummary(s: ServerConversationSummary, mode?: WorkMode): Session {
+  const previous = S().sessions.find((session) => session.id === s.id);
   return {
     id: s.id,
     title: s.title,
@@ -284,6 +285,8 @@ function mapSummary(s: ServerConversationSummary, mode?: WorkMode): Session {
       s.providerId && s.modelId ? toCompositeModel(s.providerId, s.modelId) : S().ui.selectedModelId,
     contextTokens: undefined,
     mode,
+    method: previous?.method,
+    reasoningLevel: previous?.reasoningLevel,
     projectId: s.projectId ?? null,
     /* carry the server's hand-rename flag so the client-side auto-title gates
        (addMessage / applyAutoTitle / reloadSession) survive a restart */
@@ -1066,6 +1069,8 @@ async function upgradeServerSession(sessionId: string): Promise<string> {
     mode,
     projectId,
     titleUserDefined: current?.titleUserDefined,
+    method: current?.method,
+    reasoningLevel: current?.reasoningLevel,
   };
   // carry over local messages? No — a fresh server transcript starts clean;
   // the run's user message is persisted by the run itself. Drop the empty local

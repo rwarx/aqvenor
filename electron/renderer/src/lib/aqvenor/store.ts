@@ -46,6 +46,9 @@ import { modeDefaultSurface, surfaceAllowedInMode } from "./modes";
 import { tp, translate } from "./i18n";
 import { fmtInt } from "./format";
 import { refuseDelegatedSend, type DelegatedRunOwner } from "./delegation";
+import { reasoningPreferences, type ReasoningPreferences } from "./reasoning";
+import { createResilientStorage } from "./resilient-storage";
+import { mergeCachedState } from "./normalize-cached-state";
 
 /* approval waiters (module-scoped, outside the store) */
 type ApprovalResolution = { decision: ApprovalDecision; reason?: string };
@@ -425,6 +428,7 @@ interface AqvenorState {
   setSessionPinned: (id: string, pinned: boolean) => void;
   /** pin a provider/model to one chat (different chats, different agents) */
   setSessionModel: (sessionId: string, modelId: string) => void;
+  setSessionReasoning: (sessionId: string, preferences: Partial<ReasoningPreferences>) => void;
   forkSession: (id: string) => string;
   currentSession: () => Session | undefined;
   /** follow upgrade aliases (placeholder id → server id) */
@@ -1229,6 +1233,14 @@ export const useAqvenor = create<AqvenorState>()(
           ui: { ...st.ui, selectedModelId: modelId },
         });
       },
+      setSessionReasoning: (sessionId, preferences) => {
+        const state = get();
+        const id = state.resolveSession(sessionId)?.id;
+        if (!id) return;
+        set({ sessions: state.sessions.map((session) => session.id === id
+          ? { ...session, ...reasoningPreferences({ ...reasoningPreferences(session), ...preferences }) }
+          : session) });
+      },
       forkSession: (id) => {
         const source = get().sessions.find((s) => s.id === id);
         if (!source) return "";
@@ -1936,7 +1948,8 @@ export const useAqvenor = create<AqvenorState>()(
     }),
     {
       name: "aqvenor-proto",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => createResilientStorage(() => localStorage)),
+      merge: mergeCachedState,
       /**
        * What goes to localStorage, and — more importantly — what does not.
        *
@@ -1996,7 +2009,6 @@ export const useAqvenor = create<AqvenorState>()(
         return persisted;
       },
       onRehydrateStorage: () => (state) => {
-        if (!state) return;
         /* NB: runs synchronously during store creation for sync storage —
            defer setState until the module-level const exists. */
         queueMicrotask(() => {

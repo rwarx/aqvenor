@@ -56,6 +56,12 @@ public sealed class ChatService : IChatService
         SendMessageRequest request,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        if (!ReasoningPolicy.IsValid(request.ReasoningLevel))
+        {
+            yield return new ChatTurnEvent.Failed(Guid.Empty, AIErrorKind.InvalidRequest,
+                ReasoningPolicy.InvalidOptions, null, false);
+            yield break;
+        }
         // Persist the question first. If anything below fails, the user's own words survive.
         var userMessage = await _conversations.AddMessageAsync(
             request.ConversationId,
@@ -86,6 +92,7 @@ public sealed class ChatService : IChatService
                            request.ModelId,
                            upToMessageId: null,
                            request.FocusNodeIds,
+                           request.ReasoningLevel,
                            cancellationToken).ConfigureAwait(false))
         {
             yield return evt;
@@ -96,6 +103,12 @@ public sealed class ChatService : IChatService
         RegenerateRequest request,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        if (!ReasoningPolicy.IsValid(request.ReasoningLevel))
+        {
+            yield return new ChatTurnEvent.Failed(Guid.Empty, AIErrorKind.InvalidRequest,
+                ReasoningPolicy.InvalidOptions, null, false);
+            yield break;
+        }
         // Discard the old answer and everything after it, so the model sees exactly the
         // history that preceded the message being replaced.
         await _conversations.DeleteFromMessageAsync(request.AssistantMessageId, inclusive: true, cancellationToken)
@@ -107,6 +120,7 @@ public sealed class ChatService : IChatService
                            request.ModelId,
                            upToMessageId: null,
                            focusNodeIds: null,
+                           request.ReasoningLevel,
                            cancellationToken).ConfigureAwait(false))
         {
             yield return evt;
@@ -123,6 +137,7 @@ public sealed class ChatService : IChatService
         string modelId,
         Guid? upToMessageId,
         IReadOnlyList<string>? focusNodeIds,
+        ReasoningLevel reasoningLevel,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         // Before the placeholder, deliberately. Compaction rewrites the history this turn is about
@@ -152,7 +167,7 @@ public sealed class ChatService : IChatService
 
         // Everything that can fail before the stream opens is resolved here, so the
         // iterator below only has to deal with streaming failures.
-        var preparation = await PrepareAsync(conversationId, providerId, modelId, upToMessageId, focusNodeIds, cancellationToken)
+        var preparation = await PrepareAsync(conversationId, providerId, modelId, upToMessageId, focusNodeIds, reasoningLevel, cancellationToken)
             .ConfigureAwait(false);
 
         if (preparation.Failure is { } earlyFailure)
@@ -360,6 +375,7 @@ public sealed class ChatService : IChatService
         string modelId,
         Guid? upToMessageId,
         IReadOnlyList<string>? focusNodeIds,
+        ReasoningLevel reasoningLevel,
         CancellationToken cancellationToken)
     {
         try
@@ -378,7 +394,8 @@ public sealed class ChatService : IChatService
             var chat = _settings.Current.Chat;
 
             var conversation = await _conversations.GetAsync(conversationId, cancellationToken).ConfigureAwait(false);
-            var systemPrompt = conversation?.SystemPrompt ?? chat.SystemPrompt;
+            var systemPrompt = ReasoningPolicy.Compose(conversation?.SystemPrompt ?? chat.SystemPrompt,
+                reasoningLevel);
 
             var context = await _contextBuilder.BuildAsync(
                 new ContextBuildRequest

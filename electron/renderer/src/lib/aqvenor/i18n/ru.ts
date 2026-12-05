@@ -239,7 +239,15 @@ export const ru: Dictionary = {
   "run.review": "Ревью",
 
   /* composer */
-  "composer.placeholder": "Спросите Aqvenor о чём угодно… {0}",
+  "composer.placeholder": "",
+  "composer.inputLabel": "Сообщение",
+  "reasoning.title": "Уровень размышления",
+  "reasoning.minimal": "Минимальный",
+  "reasoning.low": "Низкий",
+  "reasoning.medium": "Средний",
+  "reasoning.high": "Высокий",
+  "reasoning.max": "Максимальный",
+  "reasoning.reset": "Сбросить настройки",
   "composer.enterHint": "Enter — отправить · Shift+Enter — новая строка",
   "composer.agentOff": "Агент выключен",
   "composer.attach": "Прикрепить файлы",

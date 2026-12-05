@@ -132,6 +132,27 @@ public sealed class StandardProviderCatalogueTests
     // ---------------------------------------------------------------- Registry CRUD (real SQLite)
 
     [Fact]
+    public async Task A_malformed_saved_provider_does_not_prevent_other_providers_from_loading()
+    {
+        await using var db = await TestDatabase.CreateAsync();
+        await using (var seed = db.CreateDbContext())
+        {
+            seed.Providers.AddRange(
+                new Domain.Entities.Provider { Id = "custom-broken", Name = " ", Type = CustomProviderStore.RowType, BaseUrlOverride = "https://broken.example.com/v1" },
+                new Domain.Entities.Provider { Id = "custom-invalid-url", Name = "Invalid URL", Type = CustomProviderStore.RowType, BaseUrlOverride = "not a url" },
+                new Domain.Entities.Provider { Id = "custom-valid", Name = "Valid gateway", Type = CustomProviderStore.RowType, BaseUrlOverride = "https://gateway.example.com/v1" });
+            await seed.SaveChangesAsync(Token);
+        }
+        var store = db.CustomStore(FakeSecureStorage.Empty());
+        await store.LoadAsync(Token);
+        Assert.NotNull(store.Resolve("custom-valid"));
+        Assert.Null(store.Resolve("custom-broken"));
+        Assert.Null(store.Resolve("custom-invalid-url"));
+        await using var check = db.CreateDbContext();
+        Assert.Equal(3, await check.Providers.CountAsync(provider => provider.Type == CustomProviderStore.RowType, Token));
+    }
+
+    [Fact]
     public async Task A_custom_provider_added_through_the_registry_persists_and_resolves()
     {
         var db = await TestDatabase.CreateAsync();

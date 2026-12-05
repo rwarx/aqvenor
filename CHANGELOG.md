@@ -13,6 +13,25 @@ Versions are also published on the
 
 ## [Unreleased]
 
+## [0.3.4-alpha] — 2026-12-06
+
+### Added
+
+- IDE reasoning levels control the depth of the system prompt, with a compact keyboard-accessible slider that shows the selected level and model name.
+- GitHub Packages publishes `Aqvenor.Domain` and `Aqvenor.Application` as .NET 10 NuGet libraries, with release version, repository commit, MIT license and readme metadata.
+
+### Changed
+
+- The chat composer removes its promotional placeholder and access claim. Model selection and reasoning level share one compact control.
+
+### Fixed
+
+- Recoverable UI, storage, streaming and desktop-process failures retain usable application state and report the failure with a retry path.
+
+### Release validation
+
+- NuGet archives are checked for identities, source commit, assemblies, dependency, license and readme; SHA-256 manifests protect staged artifacts, and registry restore checks the exact uploaded archives.
+
 ## [0.3.3-alpha] — 2026-11-09
 
 ### Added

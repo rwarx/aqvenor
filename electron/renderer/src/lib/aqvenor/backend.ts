@@ -196,11 +196,24 @@ export async function streamNdjson(
     signal,
   });
   if (!res.ok || !res.body) {
-    throw new Error(await describeFailure(res, path));
+    throw new BackendRequestError(await describeFailure(res, path), res.status);
   }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  const maxFrameBytes = 4 * 1024 * 1024;
+  const deliver = async (line: string) => {
+    if (!line.trim()) return;
+    if (line.length > maxFrameBytes) throw new Error("The backend stream exceeded the frame size limit.");
+    let frame: unknown;
+    try { frame = JSON.parse(line); }
+    catch { throw new Error("The backend stream contains an invalid frame."); }
+    if (!frame || typeof frame !== "object" || Array.isArray(frame) ||
+      typeof (frame as StreamFrame).type !== "string" || !(frame as StreamFrame).type) {
+      throw new Error("The backend stream contains an invalid frame.");
+    }
+    await onFrame(frame as StreamFrame);
+  };
   try {
     for (;;) {
       const { done, value } = await reader.read();
@@ -208,19 +221,13 @@ export async function streamNdjson(
       buffer += decoder.decode(value, { stream: true });
       const lines = buffer.split("\n");
       buffer = lines.pop() ?? "";
+      if (buffer.length > maxFrameBytes) throw new Error("The backend stream exceeded the frame size limit.");
       for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed) continue;
-        let frame: StreamFrame;
-        try {
-          frame = JSON.parse(trimmed) as StreamFrame;
-        } catch {
-          /* partial frame — ignore */
-          continue;
-        }
-        await onFrame(frame);
+        await deliver(line);
       }
     }
+    buffer += decoder.decode();
+    await deliver(buffer);
   } finally {
     // The loop above can end in three ways, and only one of them is the stream finishing normally:
     // an abort, a handler that threw, or the connection dropping. Releasing the lock lets the
@@ -236,52 +243,18 @@ export async function streamNdjson(
 }
 
 /**
- * Runs an NDJSON stream, retrying once the transport has failed.
- *
- * A run can be minutes long, so a dropped socket is likely rather than exceptional — a laptop
- * changing networks, a proxy reaping an idle connection. Without this the run is simply lost, along
- * with whatever the agent had already done.
- *
- * Retrying re-POSTs the same request. That is safe for these routes because the run id is the
- * caller's, and the server now refuses an id that is already in flight — so a retry that arrives
- * while the original is still alive is rejected rather than starting a second agent.
- *
- * It cannot resume mid-stream: there is no cursor, so a retry starts the run again. That is honest
- * and visible rather than a silent partial continuation, and the agent's tool calls are per-call
- * approved, so a repeated run is the user's call to confirm.
- *
- * Three attempts, backing off. Beyond that the error propagates and the caller reports it.
+ * Compatibility entry point for older callers. A disconnected response may
+ * follow a successfully accepted mutation, even before its first frame. Without
+ * a resumable stream or durable idempotency record, replaying it can run tools twice.
+ * @deprecated Use streamNdjson; mutating requests are never retried automatically.
  */
-const STREAM_MAX_ATTEMPTS = 3;
-
 export async function streamNdjsonWithRetry(
   path: string,
   body: unknown,
   onFrame: (frame: StreamFrame) => void | Promise<void>,
   signal?: AbortSignal,
 ): Promise<void> {
-  let lastError: unknown;
-
-  for (let attempt = 1; attempt <= STREAM_MAX_ATTEMPTS; attempt += 1) {
-    try {
-      await streamNdjson(path, body, onFrame, signal);
-      return;
-    } catch (err) {
-      // A deliberate stop is not a transport failure, and retrying it would start a run the user
-      // just cancelled.
-      if (signal?.aborted) throw err;
-
-      lastError = err;
-
-      if (attempt === STREAM_MAX_ATTEMPTS) break;
-
-      await new Promise((resolve) => setTimeout(resolve, 400 * 2 ** (attempt - 1)));
-    }
-  }
-
-  throw lastError instanceof Error
-    ? lastError
-    : new Error("The connection to the backend failed repeatedly.");
+  return streamNdjson(path, body, onFrame, signal);
 }
 
 /** One error reader for both request shapes, so a stream failure reads like any other failure. */
@@ -697,17 +670,17 @@ export interface RunAttachment {
 
 export const runs = {
   chatSend: (
-    body: { runId: string; conversationId?: string; title?: string; content: string; providerId: string; modelId: string; attachments?: RunAttachment[]; focusNodeIds?: string[] },
+    body: { runId: string; conversationId?: string; title?: string; content: string; providerId: string; modelId: string; attachments?: RunAttachment[]; focusNodeIds?: string[] } & Partial<import("./reasoning").ReasoningPreferences>,
     onFrame: (f: StreamFrame) => void | Promise<void>,
     signal?: AbortSignal,
   ) => streamNdjsonWithRetry(`/api/chat/send`, body, onFrame, signal),
   chatRegenerate: (
-    body: { runId: string; conversationId: string; assistantMessageId: string; providerId: string; modelId: string },
+    body: { runId: string; conversationId: string; assistantMessageId: string; providerId: string; modelId: string } & Partial<import("./reasoning").ReasoningPreferences>,
     onFrame: (f: StreamFrame) => void | Promise<void>,
     signal?: AbortSignal,
   ) => streamNdjsonWithRetry(`/api/chat/regenerate`, body, onFrame, signal),
   agentRun: (
-    body: { runId: string; conversationId?: string; title?: string; content: string; providerId: string; modelId: string; mode: string; attachments?: RunAttachment[]; focusNodeIds?: string[]; workspaceRoot?: string | null; workspaceBound?: boolean },
+    body: { runId: string; conversationId?: string; title?: string; content: string; providerId: string; modelId: string; mode: string; attachments?: RunAttachment[]; focusNodeIds?: string[]; workspaceRoot?: string | null; workspaceBound?: boolean } & Partial<import("./reasoning").ReasoningPreferences>,
     onFrame: (f: StreamFrame) => void | Promise<void>,
     signal?: AbortSignal,
   ) => streamNdjsonWithRetry(`/api/agent/run`, body, onFrame, signal),
@@ -833,6 +806,7 @@ export interface CompleteResult {
 }
 
 export interface CompleteRequestBody {
+  reasoningLevel?: import("./reasoning").ReasoningLevel;
   providerId: string;
   modelId: string;
   prompt: string;

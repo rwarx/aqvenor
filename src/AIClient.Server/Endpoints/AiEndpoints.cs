@@ -2,6 +2,7 @@ using System.Text;
 using AIClient.Application.Configuration;
 using Microsoft.AspNetCore.RateLimiting;
 using AIClient.Application.Interfaces;
+using AIClient.Application.Services;
 using AIClient.Domain.Models;
 using AIClient.Domain.Enums;
 using AIClient.Infrastructure.Providers.OpenAiCompatible;
@@ -56,6 +57,10 @@ public static class AiEndpoints
             ILoggerFactory loggerFactory,
             CancellationToken ct) =>
         {
+            if (!ReasoningPolicy.TryParse(req.ReasoningLevel, out var reasoningLevel))
+            {
+                return Results.BadRequest(new { error = ReasoningPolicy.InvalidOptions });
+            }
             if (string.IsNullOrWhiteSpace(req.ProviderId))
             {
                 return Results.BadRequest(new { error = "A provider id is required." });
@@ -102,10 +107,7 @@ public static class AiEndpoints
             }
 
             var messages = new List<AIChatMessage>();
-            if (!string.IsNullOrWhiteSpace(req.System))
-            {
-                messages.Add(AIChatMessage.System(req.System));
-            }
+            messages.Add(AIChatMessage.System(ReasoningPolicy.Compose(req.System, reasoningLevel)));
 
             messages.Add(AIChatMessage.User(req.Prompt));
 
@@ -235,7 +237,8 @@ public static class AiEndpoints
         string Prompt,
         string? System,
         double? Temperature,
-        int? MaxTokens);
+        int? MaxTokens,
+        string? ReasoningLevel = null);
 
     /// <summary>An image-generation request. One prompt, one image; the provider resolves its
     /// own credential, exactly as the completion path does.</summary>

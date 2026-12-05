@@ -91,7 +91,16 @@ public sealed class CustomProviderStore
                     continue;
                 }
 
-                _cache[row.Id] = CreateProvider(row.Id, row.Name, baseUrl);
+                try
+                {
+                    _cache[row.Id] = CreateProvider(row.Id, row.Name, NormalizeBaseUrl(baseUrl));
+                }
+                catch (ArgumentException)
+                {
+                    // Preserve the row so its configuration can be repaired. One invalid
+                    // entry must not prevent the remaining providers or the sidecar from starting.
+                    _logger.LogWarning("Custom provider {Id} has invalid configuration and was not loaded.", row.Id);
+                }
             }
 
             _logger.LogInformation("Loaded {Count} custom provider(s).", _cache.Count);

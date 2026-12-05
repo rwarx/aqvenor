@@ -13,6 +13,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { isRendererUrl, assertRendererSender } = require("./renderer-security");
 const { createUpdater, registerUpdaterIpc } = require("./updater");
+const { reportFailure, guardedCallback, safeSend, createRendererRecovery } = require("./resilience");
 const RENDERER_ENTRY = path.join(__dirname, "..", "dist", "renderer", "index.html");
 
 const DEV_URL = process.env.AQVENOR_RENDERER_URL || "http://127.0.0.1:5173";
@@ -48,12 +49,14 @@ let backendUrl = "";
 let closeAllowed = false;
 /** @type {string | null} */
 let closeRequest = null;
+/** @type {number | NodeJS.Timeout | null} */
+let closeDeadline = null;
 let closeForUpdate = false;
 let updateSaveApproved = false;
 const updates = createUpdater({
   app,
   notify: (state) => {
-    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("aqvenor:updateChanged", state);
+    safeSend(mainWindow, "aqvenor:updateChanged", [state]);
   },
   requestClose: () => prepareClose(true),
   onInstallFailure: () => {
@@ -68,6 +71,15 @@ const updates = createUpdater({
   },
 });
 
+function clearCloseDeadline() {
+  if (closeDeadline !== null) clearTimeout(closeDeadline);
+  closeDeadline = null;
+}
+function showDiagnostic(message) {
+  try { dialog.showErrorBox("Aqvenor", message); }
+  catch (error) { reportFailure("native error notification", error); }
+}
+
 function prepareClose(forUpdate = false) {
   if (!mainWindow || mainWindow.isDestroyed() || closeRequest) return false;
   if (forUpdate) {
@@ -78,7 +90,26 @@ function prepareClose(forUpdate = false) {
   }
   closeRequest = crypto.randomUUID();
   closeForUpdate = forUpdate;
-  mainWindow.webContents.send("aqvenor:prepareClose", closeRequest, forUpdate);
+  if (!safeSend(mainWindow, "aqvenor:prepareClose", [closeRequest, forUpdate])) {
+    closeRequest = null;
+    closeForUpdate = false;
+    mainWindow.setEnabled(true);
+    return false;
+  }
+  const request = closeRequest;
+  clearCloseDeadline();
+  closeDeadline = setTimeout(guardedCallback(() => {
+    if (closeRequest !== request) return;
+    closeDeadline = null;
+    closeRequest = null;
+    closeForUpdate = false;
+    updateSaveApproved = false;
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setEnabled(true);
+    updates.cancelInstall();
+    showDiagnostic("The interface did not confirm that work was saved. Closing and update installation were cancelled. Recover the interface and try again.");
+  }), 30_000);
+  const deadlineHandle = /** @type {number | NodeJS.Timeout} */ (closeDeadline);
+  if (typeof deadlineHandle !== "number") deadlineHandle.unref();
   return true;
 }
 /**
@@ -156,11 +187,11 @@ function startSidecar() {
     } catch {
       parsed = null;
     }
-    if (!parsed || !["127.0.0.1", "localhost", "::1", "[::1]"].includes(parsed.hostname)) {
-      throw new Error(`AQVENOR_BACKEND_URL must point at loopback; got ${raw}`);
+    if (!parsed || !["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || !["127.0.0.1", "localhost", "::1", "[::1]"].includes(parsed.hostname)) {
+      throw new Error("AQVENOR_BACKEND_URL must point at loopback using HTTP or HTTPS without credentials.");
     }
     backendUrl = raw;
-    console.log(`[aqvenor] using external backend ${backendUrl} (loopback only)`);
+    console.log("[aqvenor] using external loopback backend.");
     resolveBackendReady();
     return;
   }
@@ -215,7 +246,7 @@ function startSidecar() {
   // exe, a partial install or an out-of-memory spawn takes the whole application down before it draws a
   // window, and the user sees nothing at all instead of an error.
   child.on("error", (err) => {
-    console.error(`[aqvenor] sidecar failed to start: ${err.message}`);
+    reportFailure("sidecar start", err);
     clearTimeout(timer);
     done();
   });
@@ -224,9 +255,7 @@ function startSidecar() {
     console.error(`[aqvenor] sidecar exited with code ${code}`);
     clearTimeout(timer);
     done();
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send("aqvenor:sidecarGone", code);
-    }
+    safeSend(mainWindow, "aqvenor:sidecarGone", [code]);
   });
 }
 
@@ -238,7 +267,8 @@ function stopSidecar() {
       /* A .NET GUI-subsystem child frequently ignores SIGTERM on Windows, so `kill()` leaves it
          running and holding port 45631. taskkill with /T takes the process tree and /F is
          unconditional; without this the sidecar outlives the app that started it. */
-      spawn("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
+      const cleanup = spawn("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
+      cleanup.on("error", (error) => reportFailure("sidecar cleanup", error));
     } else {
       sidecar.kill("SIGTERM");
     }
@@ -297,6 +327,18 @@ function createWindow() {
       sandbox: true,
     },
   });
+  const win = mainWindow;
+  const loadRenderer = () => isDev ? win.loadURL(DEV_URL) : win.loadFile(RENDERER_ENTRY);
+  const loadFailed = (error) => {
+    reportFailure("interface load", error);
+    if (!win.isDestroyed()) showDiagnostic("The interface could not be loaded. Check the installation and restart Aqvenor. Your stored workspace has not been removed.");
+  };
+  const recoverRenderer = createRendererRecovery({
+    reload: loadRenderer,
+    exhausted: () => {
+      if (!win.isDestroyed()) showDiagnostic("The interface failed repeatedly. Restart Aqvenor to recover. Unsaved changes may need to be restored.");
+    },
+  });
 
   /* A child window inherits this window's preload, contextIsolation and sandbox, so an unhandled
      window.open() is a second privileged surface rather than a browser tab. Nothing here needs one:
@@ -304,7 +346,7 @@ function createWindow() {
      workspace keeps every panel inside this window — floating groups are disabled — so no child
      window is ever opened.) */
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    if (/^https?:\/\//i.test(url)) void shell.openExternal(url).catch((error) => reportFailure("external link", error));
     return { action: "deny" };
   });
 
@@ -329,19 +371,16 @@ function createWindow() {
   // Keep the custom title-bar's maximize/restore control in sync with the OS.
   const emitMaximized = () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send("aqvenor:winMaximizedChanged", mainWindow.isMaximized());
+      safeSend(mainWindow, "aqvenor:winMaximizedChanged", [mainWindow.isMaximized()]);
     }
   };
   mainWindow.on("maximize", emitMaximized);
   mainWindow.on("unmaximize", emitMaximized);
 
-  if (isDev) {
-    mainWindow.loadURL(DEV_URL).catch((err) => console.error("[aqvenor] loadURL failed:", err));
-  } else {
-    mainWindow.loadFile(path.join(__dirname, "..", "dist", "renderer", "index.html"));
-  }
+  void loadRenderer().catch(loadFailed);
 
   mainWindow.on("closed", () => {
+    clearCloseDeadline();
     mainWindow = null;
   });
   mainWindow.on("close", (event) => {
@@ -350,13 +389,17 @@ function createWindow() {
     if (updates.getState().status === "installing") return;
     prepareClose();
   });
-  mainWindow.webContents.on("render-process-gone", () => {
+  mainWindow.webContents.on("render-process-gone", guardedCallback(async (_event, details) => {
+    console.error(`[aqvenor] Renderer exited (${details?.reason ?? "unknown"}).`);
+    clearCloseDeadline();
     updates.cancelInstall();
+    closeRequest = null;
     closeForUpdate = false;
     updateSaveApproved = false;
-    closeAllowed = true;
-    mainWindow?.close();
-  });
+    closeAllowed = false;
+    if (!win.isDestroyed()) win.setEnabled(true);
+    await recoverRenderer();
+  }));
 }
 
 function buildMenu() {
@@ -557,6 +600,7 @@ function registerIpc() {
   });
   handle("aqvenor:finishClose", async (_event, request, saved) => {
     if (!closeRequest || request !== closeRequest) return;
+    clearCloseDeadline();
     closeRequest = null;
     const install = closeForUpdate;
     closeForUpdate = false;
@@ -606,14 +650,26 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     registerIpc();
     buildMenu();
-    startSidecar();
+    try { startSidecar(); }
+    catch (error) {
+      reportFailure("backend initialization", error);
+      backendUrl = LOOPBACK_URL;
+      resolveBackendReady();
+    }
     hardenSession();
     createWindow();
     updates.start();
 
-    app.on("activate", () => {
+    app.on("activate", guardedCallback(() => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
-    });
+    }));
+  }).catch((error) => {
+    reportFailure("application initialization", error);
+    resolveBackendReady();
+    stopSidecar();
+    showDiagnostic("Aqvenor could not initialize its desktop services. Restart the application or reinstall it. Stored data has not been removed.");
+    closeAllowed = true;
+    app.quit();
   });
 
   app.on("window-all-closed", () => {
@@ -623,6 +679,7 @@ if (!app.requestSingleInstanceLock()) {
   /* Not before-quit: before-quit fires while windows may still be alive, and killing the sidecar then
      leaves a renderer mid-request. waiting-to-quit fires once, after everything has settled. */
   app.on("will-quit", () => {
+    clearCloseDeadline();
     updates.dispose();
     stopSidecar();
   });

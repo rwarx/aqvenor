@@ -4,7 +4,21 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>AIClient.Application</RootNamespace>
     <AssemblyName>AIClient.Application</AssemblyName>
+    <PackageId>Aqvenor.Application</PackageId>
+    <Description>Host-neutral chat orchestration, agent services and application abstractions used by Aqvenor.</Description>
+    <Authors>Aqvenor contributors</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/rwarx/aqvenor</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/rwarx/aqvenor</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageTags>aqvenor;llm;ai;agent</PackageTags>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\docs\packages.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\AIClient.Domain\AIClient.Domain.csproj" />

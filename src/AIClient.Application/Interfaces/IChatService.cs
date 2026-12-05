@@ -36,6 +36,7 @@ public sealed record SendMessageRequest
     public required string Content { get; init; }
     public required string ProviderId { get; init; }
     public required string ModelId { get; init; }
+    public ReasoningLevel ReasoningLevel { get; init; } = ReasoningLevel.Medium;
     public IReadOnlyList<NewAttachment> Attachments { get; init; } = [];
 
     /// <summary>Canvas node ids selected when the turn was sent; empty means no selection.</summary>
@@ -52,6 +53,7 @@ public sealed record RegenerateRequest
 
     public required string ProviderId { get; init; }
     public required string ModelId { get; init; }
+    public ReasoningLevel ReasoningLevel { get; init; } = ReasoningLevel.Medium;
 }
 
 /// <summary>

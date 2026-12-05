@@ -237,7 +237,7 @@ async function shellFixture(useNative = false) {
   class FakeWindow extends EventEmitter {
     webContents = Object.assign(new EventEmitter(), {
       mainFrame: { url: pathToFileURL(resolve("dist/renderer/index.html")).href },
-      send: vi.fn(), setWindowOpenHandler: vi.fn(),
+      send: vi.fn(), setWindowOpenHandler: vi.fn(), isDestroyed: () => this.destroyed,
     });
     destroyed = false;
     enabled = true;
@@ -260,7 +260,7 @@ async function shellFixture(useNative = false) {
     require: (name: string) => {
       if (name === "electron") return {
         app, BrowserWindow: FakeWindow, ipcMain: { handle: (channel: string, listener: (...args: unknown[]) => unknown) => handlers.set(channel, listener) },
-        dialog: {}, shell: {}, Menu: { buildFromTemplate: () => ({}), setApplicationMenu: vi.fn() },
+        dialog: { showErrorBox: vi.fn() }, shell: {}, Menu: { buildFromTemplate: () => ({}), setApplicationMenu: vi.fn() },
         session: { defaultSession: { setPermissionRequestHandler: vi.fn(), setPermissionCheckHandler: vi.fn(), webRequest: { onHeadersReceived: vi.fn() } } },
       };
       if (name === "./updater") return {
@@ -296,6 +296,18 @@ async function shellFixture(useNative = false) {
 }
 
 describe("update IPC and save-before-restart integration", () => {
+  it("unfreezes an update when the renderer never acknowledges the save request", async () => {
+    vi.useFakeTimers();
+    try {
+      const { win, invoke, updater } = await shellFixture();
+      await invoke("aqvenor:updateInstall");
+      expect(win.enabled).toBe(false);
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(win.enabled).toBe(true);
+      expect(updater.quitAndInstall).not.toHaveBeenCalled();
+      expect(await invoke("aqvenor:updateState")).toMatchObject({ status: "downloaded", error: "save" });
+    } finally { vi.useRealTimers(); }
+  });
   it("requires an exact request from the trusted main renderer and a successful save", async () => {
     const { updater, win, event, handlers, invoke, lastRequest } = await shellFixture();
     await expect(Promise.resolve().then(() => handlers.get("aqvenor:updateInstall")!({ ...event, sender: {} }))).rejects.toThrow();
@@ -344,11 +356,16 @@ describe("update IPC and save-before-restart integration", () => {
   });
 
   it("does not install after the renderer crashes during its save handshake", async () => {
-    const { updater, win, invoke } = await shellFixture();
+    const { updater, win, invoke, lastRequest } = await shellFixture();
     await invoke("aqvenor:updateInstall");
-    win.webContents.emit("render-process-gone");
+    const staleSave = lastRequest();
+    win.webContents.emit("render-process-gone", {}, { reason: "crashed" });
+    await Promise.resolve();
+    await invoke("aqvenor:finishClose", staleSave, true);
     expect(updater.quitAndInstall).not.toHaveBeenCalled();
-    expect(win.destroyed).toBe(true);
+    expect(win.destroyed).toBe(false);
+    expect(win.enabled).toBe(true);
+    expect(win.loadFile).toHaveBeenCalledTimes(2);
   });
 
   it("freezes the window before saving and keeps manual close blocked until a pending launch fails", async () => {

@@ -37,6 +37,7 @@ import { cn } from "@/lib/utils";
 import { ai } from "@/lib/aqvenor/backend";
 import { isServerMode, splitCompositeModel } from "@/lib/aqvenor/sync";
 import { useAqvenor } from "@/lib/aqvenor/store";
+import { sessionReasoning } from "@/lib/aqvenor/reasoning";
 import { useT } from "@/lib/aqvenor/useT";
 import { applyHunkSelection, computeHunks, hunkDiffLines } from "@/lib/aqvenor/diff";
 import { DiffView } from "../chat/DiffView";
@@ -480,7 +481,9 @@ export function CodeEditor({ path, content, onChange, className, ghostText }: Co
       setPhase("error");
       return;
     }
-    const { providerId, modelId } = splitCompositeModel(useAqvenor.getState().ui.selectedModelId);
+    const state = useAqvenor.getState();
+    const preferences = sessionReasoning(state, state.focusedChatSessionId ?? state.currentSessionId);
+    const { providerId, modelId } = splitCompositeModel(state.ui.selectedModelId);
     if (!providerId || !modelId) {
       setErrorMsg(t("code.inlineAi.noModel"));
       setPhase("error");
@@ -499,6 +502,7 @@ export function CodeEditor({ path, content, onChange, className, ghostText }: Co
           prompt: buildInlinePrompt(inline.original, instr, path),
           temperature: 0.2,
           maxTokens: 2048,
+          ...preferences,
         },
         ac.signal,
       );
@@ -551,7 +555,7 @@ export function CodeEditor({ path, content, onChange, className, ghostText }: Co
       const seq = ++reqSeq;
       try {
         const res = await ai.complete(
-          { providerId, modelId, system: GHOST_SYSTEM, prompt: `${prefix}⟨CURSOR⟩${suffix}`, temperature: 0.1, maxTokens: 96 },
+          { providerId, modelId, system: GHOST_SYSTEM, prompt: `${prefix}⟨CURSOR⟩${suffix}`, temperature: 0.1, maxTokens: 96, ...sessionReasoning(useAqvenor.getState(), useAqvenor.getState().focusedChatSessionId ?? useAqvenor.getState().currentSessionId) },
           ac.signal,
         );
         if (ac.signal.aborted || seq !== reqSeq) return;

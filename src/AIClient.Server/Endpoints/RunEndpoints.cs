@@ -1,6 +1,7 @@
 using System.Text.Json;
 using AIClient.Application.DTOs;
 using AIClient.Application.Interfaces;
+using AIClient.Application.Services;
 
 namespace AIClient.Server;
 
@@ -43,14 +44,16 @@ public static class RunEndpoints
         string ProviderId,
         string ModelId,
         IReadOnlyList<AttachmentIn>? Attachments,
-        IReadOnlyList<string>? FocusNodeIds);
+        IReadOnlyList<string>? FocusNodeIds,
+        string? ReasoningLevel = null);
 
     private sealed record ChatRegenerateRequest(
         Guid? RunId,
         Guid ConversationId,
         Guid AssistantMessageId,
         string ProviderId,
-        string ModelId);
+        string ModelId,
+        string? ReasoningLevel = null);
 
     private sealed record AgentRunHttpRequest(
         Guid? RunId,
@@ -63,7 +66,8 @@ public static class RunEndpoints
         IReadOnlyList<AttachmentIn>? Attachments,
         IReadOnlyList<string>? FocusNodeIds,
         string? WorkspaceRoot,
-        bool WorkspaceBound);
+        bool WorkspaceBound,
+        string? ReasoningLevel = null);
 
     private sealed record ApprovalAnswerRequest(Guid ApprovalId, string Outcome, string? Reason);
 
@@ -186,7 +190,19 @@ public static class RunEndpoints
         }
         catch (Exception ex)
         {
-            await Emit(new { type = "error", message = "The run failed before it started.", details = ex.Message }).ConfigureAwait(false);
+            var logger = response.HttpContext.RequestServices.GetService<ILoggerFactory>()?.CreateLogger("RunStream");
+            logger?.LogError(ex, "The run failed while streaming its response.");
+            try
+            {
+                await Emit(new { type = "error", message = "The run failed before it completed. See the application logs for details." }).ConfigureAwait(false);
+            }
+            catch (Exception writeError)
+            {
+                // A disconnected renderer cannot receive the error frame. Reporting a
+                // broken connection must not throw from the exception handler itself.
+                logger?.LogDebug(writeError, "The run error could not be written because its response is closed.");
+                response.HttpContext.Abort();
+            }
         }
         finally
         {
@@ -203,6 +219,11 @@ public static class RunEndpoints
         RunRegistry runs,
         HttpContext context)
     {
+        if (!ReasoningPolicy.TryParse(req.ReasoningLevel, out var reasoningLevel))
+        {
+            await WriteInvalidOptionsAsync(context).ConfigureAwait(false);
+            return;
+        }
         var runId = req.RunId ?? Guid.NewGuid();
         var entry = runs.Start(runId, req.ConversationId);
 
@@ -236,6 +257,7 @@ public static class RunEndpoints
                     Content = req.Content,
                     ProviderId = req.ProviderId,
                     ModelId = req.ModelId,
+                    ReasoningLevel = reasoningLevel,
                     Attachments = ToAttachments(req.Attachments),
                     FocusNodeIds = req.FocusNodeIds ?? [],
                 };
@@ -259,6 +281,11 @@ public static class RunEndpoints
         RunRegistry runs,
         HttpContext context)
     {
+        if (!ReasoningPolicy.TryParse(req.ReasoningLevel, out var reasoningLevel))
+        {
+            await WriteInvalidOptionsAsync(context).ConfigureAwait(false);
+            return;
+        }
         var runId = req.RunId ?? Guid.NewGuid();
         var entry = runs.Start(runId, req.ConversationId);
 
@@ -287,6 +314,7 @@ public static class RunEndpoints
                     AssistantMessageId = req.AssistantMessageId,
                     ProviderId = req.ProviderId,
                     ModelId = req.ModelId,
+                    ReasoningLevel = reasoningLevel,
                 };
 
                 await foreach (var evt in chat.RegenerateAsync(regen, entry.Cancellation.Token).ConfigureAwait(false))
@@ -310,6 +338,11 @@ public static class RunEndpoints
         RunRegistry runs,
         HttpContext context)
     {
+        if (!ReasoningPolicy.TryParse(req.ReasoningLevel, out var reasoningLevel))
+        {
+            await WriteInvalidOptionsAsync(context).ConfigureAwait(false);
+            return;
+        }
         var runId = req.RunId ?? Guid.NewGuid();
         var entry = runs.Start(runId, req.ConversationId);
 
@@ -349,6 +382,7 @@ public static class RunEndpoints
                     Content = req.Content,
                     ProviderId = req.ProviderId,
                     ModelId = req.ModelId,
+                    ReasoningLevel = reasoningLevel,
                     Attachments = ToAttachments(req.Attachments),
                     Mode = mode,
                     FocusNodeIds = req.FocusNodeIds ?? [],
@@ -390,6 +424,12 @@ public static class RunEndpoints
         }
 
         return Results.Ok(pending);
+    }
+
+    private static Task WriteInvalidOptionsAsync(HttpContext context)
+    {
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        return context.Response.WriteAsJsonAsync(new { error = ReasoningPolicy.InvalidOptions }, context.RequestAborted);
     }
 
     private static IResult AnswerApprovalAsync(Guid runId, ApprovalAnswerRequest req, RunRegistry runs)

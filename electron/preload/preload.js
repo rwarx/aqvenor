@@ -4,6 +4,18 @@
 
 const { contextBridge, ipcRenderer } = require("electron");
 
+// Callback failures belong to the renderer. Do not let one event subscriber
+// prevent later IPC notifications or create an unhandled promise rejection.
+function guardCallback(callback) {
+  return (...args) => {
+    const report = () => console.error("[aqvenor] A renderer event callback failed.");
+    try {
+      const result = callback(...args);
+      if (result && typeof result.then === "function") void Promise.resolve(result).catch(report);
+    } catch { report(); }
+  };
+}
+
 // Freeze renderer input before the update's prepareClose callback flushes.
 // Native setEnabled(false) prevents new OS input; inert/capture also stop
 // renderer shortcuts and already queued input while an installer is starting.
@@ -30,7 +42,7 @@ contextBridge.exposeInMainWorld("aqvenor", {
      attaches it as an Authorization header. */
   getBackendAuth: () => ipcRenderer.invoke("aqvenor:getBackendAuth"),
   onSidecarGone: (cb) => {
-    const listener = (_event, code) => cb(code);
+    const listener = guardCallback((_event, code) => cb(code));
     ipcRenderer.on("aqvenor:sidecarGone", listener);
     return () => ipcRenderer.removeListener("aqvenor:sidecarGone", listener);
   },
@@ -46,7 +58,7 @@ contextBridge.exposeInMainWorld("aqvenor", {
   mcp: (target, method, params) => ipcRenderer.invoke("aqvenor:mcp", target, method, params),
   mcpConfigure: (servers) => ipcRenderer.invoke("aqvenor:mcpConfigure", servers),
   onPrepareClose: (cb) => {
-    const listener = (_event, request, forUpdate) => cb(request, forUpdate === true);
+    const listener = guardCallback((_event, request, forUpdate) => cb(request, forUpdate === true));
     ipcRenderer.on("aqvenor:prepareClose", listener);
     return () => ipcRenderer.removeListener("aqvenor:prepareClose", listener);
   },
@@ -56,7 +68,7 @@ contextBridge.exposeInMainWorld("aqvenor", {
     check: () => ipcRenderer.invoke("aqvenor:updateCheck"),
     install: () => ipcRenderer.invoke("aqvenor:updateInstall"),
     onChanged: (cb) => {
-      const listener = (_event, state) => cb(state);
+      const listener = guardCallback((_event, state) => cb(state));
       ipcRenderer.on("aqvenor:updateChanged", listener);
       return () => ipcRenderer.removeListener("aqvenor:updateChanged", listener);
     },
@@ -67,7 +79,7 @@ contextBridge.exposeInMainWorld("aqvenor", {
     close: () => ipcRenderer.invoke("aqvenor:winClose"),
     isMaximized: () => ipcRenderer.invoke("aqvenor:winIsMaximized"),
     onMaximizedChanged: (cb) => {
-      const listener = (_evt, maximized) => cb(Boolean(maximized));
+      const listener = guardCallback((_evt, maximized) => cb(Boolean(maximized)));
       ipcRenderer.on("aqvenor:winMaximizedChanged", listener);
       return () => ipcRenderer.removeListener("aqvenor:winMaximizedChanged", listener);
     },

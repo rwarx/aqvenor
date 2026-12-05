@@ -36,9 +36,11 @@ describe("first message from a local chat", () => {
 
   it("keeps user and assistant stream events in the visible canonical chat", async () => {
     const local = S().newSession();
+    S().setSessionReasoning(local, { reasoningLevel: "high" });
     S().addDraftAttachment({ id: "file", name: "note.txt", mimeType: "text/plain", sizeKb: 1, textContent: "context" }, local);
     vi.spyOn(runs, "chatSend").mockImplementation(async (body, emit) => {
       expect(body.conversationId).toBe(id);
+      expect(body).toMatchObject({ reasoningLevel: "high" });
       expect(body.attachments?.[0].textContent).toBe("context");
       expect(isAgentRunActive(local)).toBe(true);
       await emit({ type: "event", name: "user-saved", data: { message: { id: "user", content: "hello", createdAt: now } } });

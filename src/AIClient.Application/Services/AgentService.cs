@@ -92,6 +92,12 @@ public sealed class AgentService : IAgentService
         RunState? parent)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (!ReasoningPolicy.IsValid(request.ReasoningLevel))
+        {
+            yield return new AgentEvent.Failed(Guid.Empty, AIErrorKind.InvalidRequest,
+                ReasoningPolicy.InvalidOptions, null, false);
+            yield break;
+        }
 
         var pinned = _workspace.AcquireLease(request.WorkspaceBound ? request.WorkspaceRoot : _workspace.Root);
         if (!pinned.Success)
@@ -728,6 +734,7 @@ public sealed class AgentService : IAgentService
                 WorkspaceRoot = parent.WorkspaceRoot,
                 FocusNodeIds = parent.FocusNodeIds,
                 Mode = parent.Mode,
+                ReasoningLevel = parent.ReasoningLevel,
                 IsSubagent = true,
                 SystemPromptOverride = parentConversation?.SystemPrompt ?? parent.SystemPromptOverride,
             };
@@ -1062,7 +1069,7 @@ public sealed class AgentService : IAgentService
                 new ContextBuildRequest
                 {
                     ConversationId = run.ConversationId,
-                    SystemPrompt = AgentPrompt.Compose(
+                    SystemPrompt = ReasoningPolicy.Compose(AgentPrompt.Compose(
                         run.SystemPromptOverride ?? conversation?.SystemPrompt ?? chat.SystemPrompt,
                         _workspace.Root,
                         _settings.Current.Agent.AllowCommands,
@@ -1070,6 +1077,7 @@ public sealed class AgentService : IAgentService
                         _settings.Current.Agent.AllowExternalFiles,
                         _settings.Current.Agent.AllowSubagents && !run.IsSubagent,
                         _settings.Current.Agent.AllowShellCommands),
+                        run.ReasoningLevel),
                     ContextWindow = model?.ContextWindow,
                     ReservedOutputTokens = chat.ReservedOutputTokens,
                     MaxHistoryTurns = chat.MaxHistoryMessages,
@@ -1094,9 +1102,9 @@ public sealed class AgentService : IAgentService
                 TopP = Allow(model, "top_p") ? chat.TopP : null,
                 MaxTokens = Allow(model, "max_tokens") ? ClampMaxTokens(chat.MaxTokens, model) : null,
                 Stream = model?.SupportsStreaming ?? true,
-                Tools = run.IsSubagent
-                    ? _registry.Available(run.Mode).Where(definition => !_registry.TryGet(definition.Name, out var tool) || tool is not IAgentDelegatingTool).ToArray()
-                    : _registry.Available(run.Mode),
+                Tools = _registry.Available(run.Mode)
+                    .Where(definition => !run.IsSubagent || !_registry.TryGet(definition.Name, out var tool) || tool is not IAgentDelegatingTool)
+                    .ToArray(),
 
                 // The definitions stay attached on the final step. Withdrawing them entirely makes
                 // some providers forget the calls already in the history, which invalidates the very
@@ -1326,6 +1334,7 @@ public sealed class AgentService : IAgentService
             ProviderId = request.ProviderId;
             ModelId = request.ModelId;
             Mode = request.Mode;
+            ReasoningLevel = request.ReasoningLevel;
             FocusNodeIds = request.FocusNodeIds;
             UserToken = userToken;
             RunToken = userToken;
@@ -1354,6 +1363,7 @@ public sealed class AgentService : IAgentService
         public string ProviderId { get; }
 
         public string ModelId { get; }
+        public ReasoningLevel ReasoningLevel { get; }
         public bool IsSubagent { get; }
         public string? WorkspaceRoot { get; }
         public string? SystemPromptOverride { get; }

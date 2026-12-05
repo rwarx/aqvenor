@@ -321,6 +321,46 @@ public sealed class AgentServiceTests : IAsyncLifetime
     private IAgentTool DelegationTool() => new DelegateTaskTool(_workspace, _settings);
 
     [Theory]
+    [InlineData(ReasoningLevel.Minimal)]
+    [InlineData(ReasoningLevel.High)]
+    public async Task Reasoning_level_does_not_change_available_tools(ReasoningLevel level)
+    {
+        var conversationId = await NewChatAsync();
+        var fetch = new ProbeTool("fetch");
+        var read = new ProbeTool("read_thing");
+        var provider = Stepping(Calls(Call("fetch")), Answer("Source retrieved."));
+        var events = await CollectAsync(Service(provider, [fetch, read]).RunAsync(Ask(conversationId) with
+        {
+            ReasoningLevel = level,
+        }, Token));
+        Assert.Contains(provider.Requests[0].Tools!, tool => tool.Name == "fetch");
+        Assert.Contains(provider.Requests[0].Tools!, tool => tool.Name == "read_thing");
+        Assert.Equal(1, fetch.Ran);
+        Assert.Contains(events, evt => evt is AgentEvent.ToolCallFinished { Outcome: AgentCallOutcome.Succeeded });
+    }
+
+    [Fact]
+    public async Task Delegated_runs_inherit_the_reasoning_level_and_retain_their_tools()
+    {
+        var conversationId = await NewChatAsync();
+        _settings.With<AgentSettings>(settings => settings.AllowSubagents = true);
+        var fetch = new ProbeTool("fetch");
+        var provider = Stepping(Calls(Call("delegate_task", """{"task":"Check a current source."}""")),
+            Calls(Call("fetch")), Answer("Source checked."), Answer("Research complete."));
+        await CollectAsync(Service(provider, [DelegationTool(), fetch]).RunAsync(Ask(conversationId) with
+        {
+            ReasoningLevel = ReasoningLevel.Max,
+        }, Token));
+        Assert.Equal(1, fetch.Ran);
+        Assert.All(provider.Requests, request =>
+        {
+            Assert.Contains(request.Tools!, tool => tool.Name == "fetch");
+            Assert.Contains("edge cases", request.Messages[0].Content, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("actually retrieved", request.Messages[0].Content);
+        });
+    }
+
+    [Theory]
     [InlineData("{\"task\":\"   \"}")]
     [InlineData("{\"task\":\"Inspect the project.\",\"title\":42}")]
     [InlineData("{}")]

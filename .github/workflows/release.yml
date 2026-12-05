@@ -180,6 +180,28 @@ jobs:
         run: npm test
       - name: Test release asset validation
         run: node --test scripts/collect-release-assets.test.cjs
+      - name: Test NuGet package validation
+        run: ./scripts/verify-nuget-packages.test.ps1
+
+      - name: Pack and verify the reusable .NET libraries
+        shell: pwsh
+        env:
+          SOURCE_SHA: ${{ steps.tag.outputs.sha }}
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          $version = $env:RELEASE_TAG.Substring(1)
+          foreach ($project in @('AIClient.Domain', 'AIClient.Application')) {
+            dotnet pack "src/$project/$project.csproj" -c Release --no-restore -o nuget-packages "-p:RepositoryCommit=$env:SOURCE_SHA"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          ./scripts/verify-nuget-packages.ps1 -PackageDirectory nuget-packages -Version $version -SourceSha $env:SOURCE_SHA
+
+      - name: Upload NuGet packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: nuget-packages
+          retention-days: 7
 
       # electron-builder picks the sidecar up through extraResources, so it has
       # to be a single directory beside the manifest. Verified here rather than
@@ -310,3 +332,60 @@ jobs:
           git fetch --force origin "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
           test "$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")" = "$SOURCE_SHA"
           gh release edit "$RELEASE_TAG" "${visibility[@]}"
+
+  packages:
+    name: Publish GitHub Packages
+    needs: [build, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuget-packages
+          path: nuget-packages
+
+      - name: Verify the staged packages
+        shell: pwsh
+        env:
+          SOURCE_SHA: ${{ needs.build.outputs.sha }}
+          RELEASE_TAG: ${{ needs.build.outputs.tag }}
+        run: ./scripts/verify-nuget-packages.ps1 -PackageDirectory nuget-packages -Version $env:RELEASE_TAG.Substring(1) -SourceSha $env:SOURCE_SHA -VerifyChecksums
+
+      - name: Publish and restore the immutable package versions
+        shell: bash
+        env:
+          PACKAGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE_OWNER: ${{ github.repository_owner }}
+          RELEASE_TAG: ${{ needs.build.outputs.tag }}
+          NUGET_PACKAGES: ${{ github.workspace }}/github-packages-cache
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#v}"
+          source="https://nuget.pkg.github.com/$PACKAGE_OWNER/index.json"
+          dotnet nuget add source "$source" --name github
+          export NuGetPackageSourceCredentials_github="Username=$PACKAGE_OWNER;Password=$PACKAGE_TOKEN"
+          for package in Aqvenor.Domain Aqvenor.Application; do
+            dotnet nuget push "nuget-packages/$package.$version.nupkg" --source github --api-key "$PACKAGE_TOKEN" --skip-duplicate
+          done
+          dotnet new classlib --framework net10.0 --output package-probe
+          for package in Aqvenor.Domain Aqvenor.Application; do
+            dotnet add package-probe package "$package" --version "$version" --no-restore
+          done
+          dotnet restore package-probe --force --no-cache --source "$source" --source https://api.nuget.org/v3/index.json
+          for package in Aqvenor.Domain Aqvenor.Application; do
+            lower="${package,,}"
+            archive="$NUGET_PACKAGES/$lower/$version/$lower.$version.nupkg"
+            test -s "$archive"
+            cmp "nuget-packages/$package.$version.nupkg" "$archive"
+          done

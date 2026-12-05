@@ -458,6 +458,23 @@ public sealed class ChatServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Reasoning_level_reaches_the_provider_without_replacing_the_users_prompt()
+    {
+        var conversationId = await NewChatAsync();
+        var provider = new ScriptedProvider(ProviderId);
+        var settings = new StubSettingsService().With<ChatSettings>(c => c.SystemPrompt = "Answer in Russian.");
+        await CollectAsync(Service(provider, settings: settings).SendMessageAsync(Ask(conversationId) with
+        {
+            ReasoningLevel = ReasoningLevel.Max,
+        }, Token));
+        var system = provider.LastRequest.Messages[0].Content;
+        Assert.StartsWith("Answer in Russian.", system);
+        Assert.Contains("edge cases", system, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("unavailable", system);
+        Assert.Contains("Do not claim", system);
+    }
+
+    [Fact]
     public async Task The_whole_conversation_is_sent_with_the_system_prompt_first()
     {
         // Section 18. Sending only the latest turn is the single most common way a chat client
@@ -474,7 +491,7 @@ public sealed class ChatServiceTests : IAsyncLifetime
 
         var messages = provider.LastRequest.Messages;
         Assert.Equal(["system", "user", "assistant", "user"], messages.Select(m => m.Role));
-        Assert.Equal("Be terse.", messages[0].Content);
+        Assert.StartsWith("Be terse.", messages[0].Content);
         Assert.Equal("Second question", messages[^1].Content);
 
         // The empty placeholder created moments ago must not travel as an assistant turn:
@@ -499,7 +516,7 @@ public sealed class ChatServiceTests : IAsyncLifetime
 
         await CollectAsync(Service(provider, settings: settings).SendMessageAsync(Ask(conversationId), Token));
 
-        Assert.Equal("You are a SQL reviewer.", provider.LastRequest.Messages[0].Content);
+        Assert.StartsWith("You are a SQL reviewer.", provider.LastRequest.Messages[0].Content);
     }
 
     [Fact]
@@ -514,7 +531,7 @@ public sealed class ChatServiceTests : IAsyncLifetime
         var provider = new ScriptedProvider(ProviderId);
         await CollectAsync(Service(provider).SendMessageAsync(Ask(conversationId, "Second question"), Token));
 
-        Assert.Equal(["user", "user"], provider.LastRequest.Messages.Select(m => m.Role));
+        Assert.Equal(["system", "user", "user"], provider.LastRequest.Messages.Select(m => m.Role));
     }
 
     [Fact]
@@ -555,8 +572,8 @@ public sealed class ChatServiceTests : IAsyncLifetime
 
         await CollectAsync(Service(provider).RegenerateAsync(Regenerate(conversationId, replaced.Id), Token));
 
-        Assert.Equal(["user"], provider.LastRequest.Messages.Select(m => m.Role));
-        Assert.Equal("Why?", Assert.Single(provider.LastRequest.Messages).Content);
+        Assert.Equal(["system", "user"], provider.LastRequest.Messages.Select(m => m.Role));
+        Assert.Equal("Why?", Assert.Single(provider.LastRequest.Messages, message => message.Role == "user").Content);
     }
 
     [Fact]

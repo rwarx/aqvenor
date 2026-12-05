@@ -11,6 +11,7 @@ import { checkpoints, runs, type RunAttachment, type StreamFrame } from "./backe
 import { ensureServerSession, flushPendingWrites, isServerId, refreshCanvasAfterPlan, refreshCanvasAfterRun, refreshOpenTabs, reloadSession, syncCanvas, syncWorkspaceFiles } from "./sync";
 import { failPendingApprovals, isChatVisible, newId, onSessionDeleted, useAqvenor, waitForApproval } from "./store";
 import { memoryContextFor, rememberRun } from "./mcp";
+import { reasoningPreferences } from "./reasoning";
 import { translate } from "./i18n";
 import { delegatedAgent, delegatedAgentFromResult, finishDelegatedAgents, refuseDelegatedSend, withDelegatedAgent } from "./delegation";
 import type { AgentMode, Approval, Attachment, DiffLine, Message, ToolCall } from "./types";
@@ -178,6 +179,7 @@ async function runConversation(
   // Each chat keeps its own agent: the picker's choice is stored on the
   // session, the global stays the default for chats created from here on.
   const sessionModel = store.resolveSession(sid)?.modelId ?? store.ui.selectedModelId;
+  const reasoning = reasoningPreferences(store.resolveSession(sid));
   const { providerId, modelId } = splitComposite(sessionModel);
   // The sidecar types runId/conversationId as `Guid?` and constrains the
   // approval/cancel routes to `{runId:guid}`. A `newId("run")` prefixed id
@@ -711,14 +713,14 @@ const MAX_CONSECUTIVE_POLL_FAILURES = 8;
     activeRun.dispatched = true;
     if (mode === "off") {
       await runs.chatSend(
-        { runId, conversationId, content: trimmed, providerId, modelId, attachments, focusNodeIds: focus },
+        { runId, conversationId, content: trimmed, providerId, modelId, attachments, focusNodeIds: focus, ...reasoning },
         onFrame,
         abort.signal,
       );
     } else {
       const serverMode = mode === "plan" ? "Plan" : mode === "plancanvas" ? "PlanCanvas" : "Build";
       await runs.agentRun(
-        { runId, conversationId, content: trimmed, providerId, modelId, mode: serverMode, attachments, focusNodeIds: focus, workspaceRoot, workspaceBound: true },
+        { runId, conversationId, content: trimmed, providerId, modelId, mode: serverMode, attachments, focusNodeIds: focus, workspaceRoot, workspaceBound: true, ...reasoning },
         onFrame,
         abort.signal,
       );

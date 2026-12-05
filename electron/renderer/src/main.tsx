@@ -5,6 +5,8 @@ import "./globals.css";
 import { AqvenorApp } from "./components/aqvenor/AqvenorApp";
 import { useAqvenor } from "./lib/aqvenor/store";
 import { hydrateFromBackend } from "./lib/aqvenor/sync";
+import { RecoveryBoundary } from "./components/aqvenor/RecoveryBoundary";
+import { installRuntimeErrorReporting } from "./lib/aqvenor/runtime-errors";
 
 function Boot() {
   const [backendSettled, setBackendSettled] = useState(false);
@@ -39,8 +41,25 @@ function Boot() {
   return <AqvenorApp />;
 }
 
-createRoot(document.getElementById("root")!).render(
+const rootElement = document.getElementById("root");
+if (!rootElement) throw new Error("The Aqvenor root element is missing.");
+
+function RecoverableBoot() {
+  const locale = useAqvenor((state) => state.ui.locale);
+  useEffect(() => installRuntimeErrorReporting((kind) => {
+    const state = useAqvenor.getState();
+    const copy = {
+      ru: { runtime: "Не удалось выполнить действие. Попробуйте ещё раз.", cache: "Локальный кэш недоступен. Изменения интерфейса сохраняются только до закрытия окна." },
+      en: { runtime: "The action failed. Please try again.", cache: "The local cache is unavailable. Interface changes are kept only until this window closes." },
+      de: { runtime: "Die Aktion ist fehlgeschlagen. Versuchen Sie es erneut.", cache: "Der lokale Cache ist nicht verfügbar. Änderungen an der Oberfläche bleiben nur bis zum Schließen dieses Fensters erhalten." },
+    };
+    state.pushToast(copy[state.ui.locale][kind], undefined, "destructive");
+  }), []);
+  return <RecoveryBoundary locale={locale}><Boot /></RecoveryBoundary>;
+}
+
+createRoot(rootElement).render(
   <StrictMode>
-    <Boot />
+    <RecoverableBoot />
   </StrictMode>,
 );

@@ -34,7 +34,7 @@ import { useModel } from "@/lib/aqvenor/useModel";
 import { generateImage, wrapSequentialThinking } from "@/lib/aqvenor/imagegen";
 import type { WorkMethod, WorkMode, Locale } from "@/lib/aqvenor/types";
 import { AqToolButton } from "@/components/aqvenor/ui";
-import { ModelPicker } from "./ModelPicker";
+import { ReasoningPicker } from "./ReasoningPicker";
 import { useAnchoredPopup } from "@/hooks/use-anchored-popup";
 import { cn } from "@/lib/utils";
 
@@ -107,22 +107,17 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
   const approval = useAqvenor((s) => s.approvals[resolvedId] ?? null);
 
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
-  const [modelOpen, setModelOpen] = useState(false);
   const [dictating, setDictating] = useState(false);
   const [interim, setInterim] = useState("");
   const [liveSpeech, setLiveSpeech] = useState(false);
   const [slashIdx, setSlashIdx] = useState(0);
   const [slashDismissed, setSlashDismissed] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const modelRef = useRef<HTMLDivElement>(null);
-  const modelBtnRef = useRef<HTMLButtonElement>(null);
-  const modelPopRef = useRef<HTMLDivElement>(null);
   const methodBtnRef = useRef<HTMLButtonElement>(null);
   const methodPopRef = useRef<HTMLDivElement>(null);
   /* Both popups are portalled and clamped into the viewport: an absolutely
      positioned menu inside a scrolled dock panel can land tens of thousands of
      pixels off screen (AQV-005). */
-  const modelPlacement = useAnchoredPopup(modelOpen, modelBtnRef, { width: 420, height: 470 });
   const methodPlacement = useAnchoredPopup(modeMenuOpen, methodBtnRef, { width: 290, height: 300 });
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -271,17 +266,6 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
     window.addEventListener("mousedown", onDown);
     return () => window.removeEventListener("mousedown", onDown);
   }, [modeMenuOpen]);
-
-  useEffect(() => {
-    if (!modelOpen) return;
-    const onDown = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (modelRef.current?.contains(target) || modelPopRef.current?.contains(target)) return;
-      setModelOpen(false);
-    };
-    window.addEventListener("mousedown", onDown);
-    return () => window.removeEventListener("mousedown", onDown);
-  }, [modelOpen]);
 
   /* ---------- dictation (real Web Speech only — no simulated typing) ---------- */
 
@@ -638,9 +622,9 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
               placeholder={
                 dictating
                   ? t("chat.voice.listening")
-                  : t("composer.placeholder", agentOn ? `· ${t(`work.method.${workMethod}`)}` : "")
+                  : undefined
               }
-              aria-label={t("composer.placeholder", "")}
+              aria-label={t("composer.inputLabel")}
               aria-autocomplete="list"
               aria-controls="aq-slash-menu"
               className="max-h-[200px] min-h-[44px] w-full resize-none bg-transparent px-3.5 py-3 text-[13.5px] leading-[1.55] text-fg-1 outline-none placeholder:text-fg-3"
@@ -781,42 +765,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
 
             {/* right cluster — model · mic · send */}
             <div className="ml-auto flex items-center gap-1">
-              {/* model pill */}
-              <div className="relative" ref={modelRef}>
-                <button
-                  ref={modelBtnRef}
-                  type="button"
-                  onClick={() => setModelOpen((v) => !v)}
-                  className="aq-focus-ring hidden h-7 items-center gap-1.5 rounded-sm px-2 text-[11.5px] text-fg-2 transition-colors hover:bg-surface-hover hover:text-fg-1 @[640px]:flex"
-                  aria-label={t("composer.selectModel")}
-                  title={t("composer.selectModel")}
-                >
-                  <span className="max-w-[140px] truncate font-medium text-fg-1">
-                    {model?.name ?? t("status.noModel")}
-                  </span>
-                  <ChevronDown size={11} className="text-fg-3" />
-                </button>
-                {modelOpen && modelPlacement &&
-                  createPortal(
-                    <div
-                      ref={modelPopRef}
-                      role="dialog"
-                      aria-label={t("composer.selectModel")}
-                      className="fixed z-[70] animate-settle overflow-hidden rounded-lg border border-line bg-surface-3 shadow-overlay"
-                      style={{
-                        left: modelPlacement.left,
-                        top: modelPlacement.top,
-                        width: modelPlacement.width,
-                        maxHeight: modelPlacement.maxHeight,
-                        overflowY: "auto",
-                      }}
-                    >
-                      <ModelPicker sessionId={resolvedId} onClose={() => setModelOpen(false)} />
-                    </div>,
-                    document.body,
-                  )}
-              </div>
-
+              <ReasoningPicker sessionId={resolvedId} modelName={model?.name ?? t("status.noModel")} disabled={generating || !!delegatedParentId} />
               {dictating ? (
                 <button
                   type="button"

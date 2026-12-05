@@ -276,6 +276,7 @@ export interface Session {
   /** autonomy of this chat (plan / ask / auto / full). Absent = the current
    *  global default — each panel can diverge without touching the others. */
   method?: WorkMethod;
+  reasoningLevel?: import("./reasoning").ReasoningLevel;
   forkedFrom?: string;
   foldedCount?: number;
   contextTokens?: number;

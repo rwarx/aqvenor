@@ -46,6 +46,7 @@ public sealed record AgentRunRequest
 
     public required string ProviderId { get; init; }
     public required string ModelId { get; init; }
+    public ReasoningLevel ReasoningLevel { get; init; } = ReasoningLevel.Medium;
 
     public string? WorkspaceRoot { get; init; }
     public bool WorkspaceBound { get; init; }

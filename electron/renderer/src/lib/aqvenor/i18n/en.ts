@@ -236,7 +236,15 @@ export const en: Record<string, string> = {
   "run.review": "Review",
 
   /* composer */
-  "composer.placeholder": "Ask Aqvenor anything… {0}",
+  "composer.placeholder": "",
+  "composer.inputLabel": "Message",
+  "reasoning.title": "Reasoning level",
+  "reasoning.minimal": "Minimal",
+  "reasoning.low": "Low",
+  "reasoning.medium": "Medium",
+  "reasoning.high": "High",
+  "reasoning.max": "Maximum",
+  "reasoning.reset": "Reset to defaults",
   "composer.enterHint": "Enter to send · Shift+Enter for a new line",
   "composer.agentOff": "Agent off",
   "composer.attach": "Attach files",
