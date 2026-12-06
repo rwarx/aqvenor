@@ -182,6 +182,8 @@ jobs:
         run: node --test scripts/collect-release-assets.test.cjs
       - name: Test NuGet package validation
         run: ./scripts/verify-nuget-packages.test.ps1
+      - name: Test isolated package restore verification
+        run: ./scripts/verify-published-nuget-packages.test.ps1
 
       - name: Pack and verify the reusable .NET libraries
         shell: pwsh
@@ -362,13 +364,12 @@ jobs:
           RELEASE_TAG: ${{ needs.build.outputs.tag }}
         run: ./scripts/verify-nuget-packages.ps1 -PackageDirectory nuget-packages -Version $env:RELEASE_TAG.Substring(1) -SourceSha $env:SOURCE_SHA -VerifyChecksums
 
-      - name: Publish and restore the immutable package versions
+      - name: Publish the immutable package versions
         shell: bash
         env:
           PACKAGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PACKAGE_OWNER: ${{ github.repository_owner }}
           RELEASE_TAG: ${{ needs.build.outputs.tag }}
-          NUGET_PACKAGES: ${{ github.workspace }}/github-packages-cache
         run: |
           set -euo pipefail
           version="${RELEASE_TAG#v}"
@@ -378,14 +379,12 @@ jobs:
           for package in Aqvenor.Domain Aqvenor.Application; do
             dotnet nuget push "nuget-packages/$package.$version.nupkg" --source github --api-key "$PACKAGE_TOKEN" --skip-duplicate
           done
-          dotnet new classlib --framework net10.0 --output package-probe
-          for package in Aqvenor.Domain Aqvenor.Application; do
-            dotnet add package-probe package "$package" --version "$version" --no-restore
-          done
-          dotnet restore package-probe --force --no-cache --source "$source" --source https://api.nuget.org/v3/index.json
-          for package in Aqvenor.Domain Aqvenor.Application; do
-            lower="${package,,}"
-            archive="$NUGET_PACKAGES/$lower/$version/$lower.$version.nupkg"
-            test -s "$archive"
-            cmp "nuget-packages/$package.$version.nupkg" "$archive"
-          done
+
+      - name: Restore and compare the published package archives
+        shell: pwsh
+        env:
+          PACKAGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE_OWNER: ${{ github.repository_owner }}
+          SOURCE_SHA: ${{ needs.build.outputs.sha }}
+          RELEASE_TAG: ${{ needs.build.outputs.tag }}
+        run: ./scripts/verify-published-nuget-packages.ps1 -PackageDirectory nuget-packages -Version $env:RELEASE_TAG.Substring(1) -SourceSha $env:SOURCE_SHA -PackageOwner $env:PACKAGE_OWNER

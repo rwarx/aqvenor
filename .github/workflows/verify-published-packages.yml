@@ -1,0 +1,74 @@
+name: Verify published packages
+
+# Recover verification of an existing release without rebuilding or uploading it.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag to verify
+        required: true
+        default: v0.3.4-alpha
+      run_id:
+        description: Release run containing the original nuget-packages artifact
+        required: true
+        default: '47553678592'
+
+permissions:
+  contents: read
+  actions: read
+  packages: read
+
+jobs:
+  verify:
+    name: Verify original package archives
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Resolve the published release and its original build
+        id: source
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_RUN_ID: ${{ inputs.run_id }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:INPUT_TAG
+          $runId = $env:INPUT_RUN_ID
+          if ($tag -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$') { throw 'Invalid release tag.' }
+          if ($runId -notmatch '^[0-9]+$') { throw 'Invalid release run ID.' }
+          $sha = git rev-parse --verify "refs/tags/$tag^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw 'The release tag does not exist.' }
+          $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$runId" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the original release run.' }
+          if ($run.path -cne '.github/workflows/release.yml' -or $run.status -cne 'completed') { throw 'The artifact must come from a completed release workflow.' }
+          if ($run.head_sha -cne $sha) { throw 'The run does not match the release tag commit.' }
+          $release = gh release view $tag --json isDraft | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'The release does not exist.' }
+          if ($release.isDraft) { throw 'The release must already be published.' }
+          "sha=$sha" >> $env:GITHUB_OUTPUT
+          "version=$($tag.Substring(1))" >> $env:GITHUB_OUTPUT
+          "run_id=$runId" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuget-packages
+          path: nuget-packages
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Restore and compare the original published packages
+        shell: pwsh
+        env:
+          PACKAGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE_OWNER: ${{ github.repository_owner }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          PACKAGE_VERSION: ${{ steps.source.outputs.version }}
+        run: ./scripts/verify-published-nuget-packages.ps1 -PackageDirectory nuget-packages -Version $env:PACKAGE_VERSION -SourceSha $env:SOURCE_SHA -PackageOwner $env:PACKAGE_OWNER

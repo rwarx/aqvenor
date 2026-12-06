@@ -13,6 +13,18 @@ Versions are also published on the
 
 ## [Unreleased]
 
+## [0.3.5-alpha] — 2026-12-06
+
+### Changed
+
+- The reasoning slider moves smoothly between all five levels. Its fill has a gray-to-white gradient, and the thumb gradually brightens to white at maximum.
+- The control retains native keyboard input, persisted preferences and visible focus, respects reduced motion, and uses native controls in Windows high-contrast mode.
+
+### Fixed
+
+- GitHub Packages restore verification uses an isolated project, cache and mapped package sources, avoiding inherited central package settings and `NU1507`.
+- A manual workflow verifies the original archives from an existing release without rebuilding or republishing its installer or packages.
+
 ## [0.3.4-alpha] — 2026-12-06
 
 ### Added
@@ -499,7 +511,9 @@ Carried into this alpha deliberately, and detailed with file references in
    UI kit that was replaced. They are not bundled, but they are a supply-chain
    surface for anyone running `npm install`.
 
-[Unreleased]: https://github.com/rwarx/aqvenor/compare/v0.3.3-alpha...HEAD
+[Unreleased]: https://github.com/rwarx/aqvenor/compare/v0.3.5-alpha...HEAD
+[0.3.5-alpha]: https://github.com/rwarx/aqvenor/compare/v0.3.4-alpha...v0.3.5-alpha
+[0.3.4-alpha]: https://github.com/rwarx/aqvenor/compare/v0.3.3-alpha...v0.3.4-alpha
 [0.3.3-alpha]: https://github.com/rwarx/aqvenor/compare/v0.3.2-alpha...v0.3.3-alpha
 [0.3.2-alpha]: https://github.com/rwarx/aqvenor/compare/v0.3.1-alpha...v0.3.2-alpha
 [0.3.1-alpha]: https://github.com/rwarx/aqvenor/compare/v0.3.0-alpha...v0.3.1-alpha

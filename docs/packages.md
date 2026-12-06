@@ -20,7 +20,7 @@ Use a GitHub token with `read:packages` and configure the source locally:
 
 ```powershell
 dotnet nuget add source https://nuget.pkg.github.com/rwarx/index.json --name aqvenor --username YOUR_GITHUB_USERNAME --password YOUR_TOKEN
-dotnet add package Aqvenor.Application --version 0.3.4-alpha --source https://nuget.pkg.github.com/rwarx/index.json
+dotnet add package Aqvenor.Application --version 0.3.5-alpha --source https://nuget.pkg.github.com/rwarx/index.json
 ```
 
 The application package brings in the domain library automatically. Add

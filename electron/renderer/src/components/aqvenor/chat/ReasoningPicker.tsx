@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, ChevronRight, RotateCcw } from "lucide-react";
 import { useAnchoredPopup } from "@/hooks/use-anchored-popup";
@@ -69,16 +69,18 @@ export function ReasoningPicker({ sessionId, modelName, disabled = false }: { se
               className="aq-focus-ring flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-fg-2 hover:bg-surface-hover hover:text-fg-1 active:bg-accent-soft"
               aria-label={t("reasoning.reset")} title={t("reasoning.reset")}><RotateCcw size={12} aria-hidden /></button>
           </div>
-          <div className="relative mt-2 h-9">
-            <div className="pointer-events-none absolute inset-x-0 top-1.5 h-6 rounded-full bg-surface-3" aria-hidden />
-            <div className="pointer-events-none absolute left-0 top-1.5 h-6 rounded-full bg-accent-soft" style={{ width: "calc(" + index * 25 + "% + " + (1 - index / 4) * 18 + "px)" }} aria-hidden />
-            <div className="pointer-events-none absolute inset-x-2 top-4 flex justify-between" aria-hidden>
-              {REASONING_LEVELS.map((level, position) => <span key={level} className={"h-1 w-1 rounded-full " + (position <= index ? "bg-fg-1" : "bg-fg-2")} />)}
+          <div className="aq-reasoning-slider relative mt-2"
+            style={{ "--aq-reasoning-progress": index / (REASONING_LEVELS.length - 1) } as CSSProperties}>
+            <div className="aq-reasoning-track" aria-hidden />
+            <div className="aq-reasoning-fill" aria-hidden />
+            <div className="aq-reasoning-stops" aria-hidden>
+              {REASONING_LEVELS.map((level, position) => <span key={level} data-selected={position <= index} />)}
             </div>
+            <div className="aq-reasoning-travel" aria-hidden><div className="aq-reasoning-position"><span className="aq-reasoning-thumb" /></div></div>
             <input ref={range} type="range" min={0} max={4} step={1} value={index}
               onChange={(event) => setPreferences(sessionId, { reasoningLevel: REASONING_LEVELS[Number(event.target.value)] })}
               aria-label={t("reasoning.title")} aria-valuetext={t("reasoning." + reasoningLevel)}
-              className="aq-reasoning-range relative h-9 w-full cursor-pointer" />
+              className="aq-reasoning-range relative w-full cursor-pointer" />
           </div>
         </div>}
       </div>, document.body)}
