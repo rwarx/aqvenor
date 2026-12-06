@@ -1,8 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, ChevronRight, FileArchive, FileCode, FileCog, FileJson, FileText, FileType2, FolderOpen, GitCompare, X } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import {
+  ArchiveIcon as FileArchive,
+  CheckIcon as Check,
+  CloseIcon as X,
+  CodeIcon as FileCode,
+  DatabaseIcon as FileJson,
+  DiffIcon as GitCompare,
+  FileIcon as FileText,
+  FileIcon as FileType2,
+  FolderOpenIcon as FolderOpen,
+  SettingsIcon as FileCog,
+  type AqIconComponent as LucideIcon,
+} from "@/components/aqvenor/icons";
 import type { DemoFile } from "@/lib/aqvenor/types";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";

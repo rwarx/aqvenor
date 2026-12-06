@@ -2,27 +2,24 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { ChevronDown, CornerDownLeft, Mic, MicOff } from "lucide-react";
 import {
-  ArrowUp,
-  BrainCircuit,
-  Check,
-  ChevronDown,
-  CornerDownLeft,
-  FoldVertical,
-  Image as ImageIcon,
-  ListChecks,
-  MessageSquare,
-  Mic,
-  MicOff,
-  Paperclip,
-  Pencil,
-  Play,
-  Square,
-  Terminal,
-  Wrench,
-  X,
-  Zap,
-} from "lucide-react";
+  AttachIcon,
+  ChatIcon,
+  CheckIcon,
+  CloseIcon,
+  EditIcon,
+  HistoryIcon,
+  ImageAssetIcon,
+  PlayIcon,
+  ReasoningIcon,
+  SendIcon,
+  SparkleIcon,
+  StopIcon,
+  TasksIcon,
+  TerminalIcon,
+  ToolsIcon,
+} from "@/components/aqvenor/icons";
 import { newId, useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { fmtInt } from "@/lib/aqvenor/format";
@@ -41,10 +38,10 @@ import { cn } from "@/lib/utils";
 /* autonomy selector (Plan / Ask before changes / Edit automatically / Full access).
    Pins the choice to this panel's chat; the engine mode is derived per chat. */
 const METHODS: { id: WorkMethod; labelKey: string; hintKey: string; icon: React.ElementType }[] = [
-  { id: "plan", labelKey: "work.method.plan", hintKey: "work.method.plan.hint", icon: ListChecks },
-  { id: "ask", labelKey: "work.method.ask", hintKey: "work.method.ask.hint", icon: Wrench },
-  { id: "auto", labelKey: "work.method.auto", hintKey: "work.method.auto.hint", icon: Pencil },
-  { id: "full", labelKey: "work.method.full", hintKey: "work.method.full.hint", icon: Zap },
+  { id: "plan", labelKey: "work.method.plan", hintKey: "work.method.plan.hint", icon: TasksIcon },
+  { id: "ask", labelKey: "work.method.ask", hintKey: "work.method.ask.hint", icon: ToolsIcon },
+  { id: "auto", labelKey: "work.method.auto", hintKey: "work.method.auto.hint", icon: EditIcon },
+  { id: "full", labelKey: "work.method.full", hintKey: "work.method.full.hint", icon: SparkleIcon },
 ];
 
 /* ---------- Web Speech API (typed minimal shims) ---------- */
@@ -145,7 +142,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
     () => [
       {
         id: "chat",
-        icon: MessageSquare,
+        icon: ChatIcon,
         label: t("work.mode.chat"),
         hint: t("work.mode.chat.hint"),
         run: () => {
@@ -155,7 +152,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
       },
       {
         id: "plan",
-        icon: ListChecks,
+        icon: TasksIcon,
         label: t("work.method.plan"),
         hint: t("work.method.plan.hint"),
         run: () => {
@@ -166,7 +163,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
       },
       {
         id: "ask",
-        icon: Wrench,
+        icon: ToolsIcon,
         label: t("work.method.ask"),
         hint: t("work.method.ask.hint"),
         run: () => {
@@ -177,7 +174,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
       },
       {
         id: "auto",
-        icon: Pencil,
+        icon: EditIcon,
         label: t("work.method.auto"),
         hint: t("work.method.auto.hint"),
         run: () => {
@@ -188,7 +185,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
       },
       {
         id: "full",
-        icon: Zap,
+        icon: SparkleIcon,
         label: t("work.method.full"),
         hint: t("work.method.full.hint"),
         run: () => {
@@ -199,28 +196,28 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
       },
       {
         id: "demo",
-        icon: Play,
+        icon: PlayIcon,
         label: t("slash.cmd.demo"),
         hint: t("slash.cmd.demo.hint"),
         run: () => setDraftFor("run demo"),
       },
       {
         id: "compact",
-        icon: FoldVertical,
+        icon: HistoryIcon,
         label: t("slash.cmd.compact"),
         hint: t("slash.cmd.compact.hint"),
         run: () => compactSession(resolvedId),
       },
       {
         id: "image",
-        icon: ImageIcon,
+        icon: ImageAssetIcon,
         label: t("slash.cmd.image"),
         hint: t("slash.cmd.image.hint"),
         run: () => setDraftFor("/image "),
       },
       {
         id: "think",
-        icon: BrainCircuit,
+        icon: ReasoningIcon,
         label: t("slash.cmd.think"),
         hint: t("slash.cmd.think.hint"),
         run: () => setDraftFor("/think "),
@@ -528,7 +525,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
                 className="absolute bottom-[calc(100%+8px)] left-0 z-40 w-[320px] animate-settle overflow-hidden rounded-lg border border-line bg-surface-3 p-1.5 shadow-overlay"
               >
                 <div className="flex items-center gap-1.5 px-2 pb-1 pt-0.5">
-                  <Terminal size={9} className="text-accent" aria-hidden />
+                  <TerminalIcon size={9} className="text-accent" aria-hidden />
                   <span className="aq-overline">{t("slash.title")}</span>
                   <span className="ml-auto font-mono text-[9px] text-fg-3">↑↓ · enter · esc</span>
                 </div>
@@ -639,7 +636,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
                   key={a.id}
                   className="flex items-center gap-1.5 rounded-sm border border-line-faint bg-surface-1 px-2 py-1 text-[11px] text-fg-2"
                 >
-                  <Paperclip size={10} className="shrink-0 text-fg-3" />
+                  <AttachIcon size={10} className="shrink-0 text-fg-3" />
                   <span className="max-w-[160px] truncate">{a.name}</span>
                   <span className="font-mono text-[9.5px] text-fg-3">{fmtInt(a.sizeKb, t.locale)} KB</span>
                   <button
@@ -649,7 +646,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
                     title={t("common.delete")}
                     className="flex h-4 w-4 items-center justify-center rounded-xs text-fg-3 transition-colors hover:bg-surface-hover hover:text-fg-1"
                   >
-                    <X size={10} />
+                    <CloseIcon size={10} />
                   </button>
                 </span>
               ))}
@@ -657,7 +654,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
           )}
 
           {/* footer */}
-          <div className="flex flex-wrap items-center gap-1 border-t border-line-faint px-2 py-1.5">
+          <div className="flex min-w-0 flex-nowrap items-center gap-1 border-t border-line-faint px-2 py-1.5">
             <input
               ref={fileInputRef}
               type="file"
@@ -673,38 +670,25 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
               aria-label={t("composer.attach")}
               title={t("composer.attach")}
             >
-              <Paperclip size={14} />
-            </AqToolButton>
-
-            {/* generate an image (/image <prompt>) — seeds the prefix so the
-                next typed words become the picture prompt */}
-            <AqToolButton
-              onClick={() => {
-                if (!draft.trim()) setDraftFor("/image ");
-                textareaRef.current?.focus();
-              }}
-              aria-label={t("slash.cmd.image")}
-              title={`${t("slash.cmd.image")} · /image`}
-            >
-              <ImageIcon size={14} />
+              <AttachIcon size={14} />
             </AqToolButton>
 
             {/* work-method selector — autonomy while coworking (hidden in plain
                 Chat). Styled neutral gray so it blends with the composer chrome
                 instead of competing with the send button. */}
             {agentOn && (
-            <div className="relative" ref={menuRef}>
+            <div className="relative min-w-0" ref={menuRef}>
               <button
                 ref={methodBtnRef}
                 type="button"
                 onClick={() => setModeMenuOpen((v) => !v)}
-                className="aq-focus-ring flex h-7 items-center gap-1.5 rounded-sm border border-line-faint bg-sunken px-2 text-[12px] font-medium text-fg-2 transition-colors hover:border-line hover:bg-surface-3 hover:text-fg-1"
+                className="aq-focus-ring flex h-7 min-w-0 items-center gap-1.5 rounded-sm border border-line-faint bg-sunken px-2 text-[12px] font-medium text-fg-2 transition-colors hover:border-line hover:bg-surface-3 hover:text-fg-1"
                 aria-haspopup="menu"
                 aria-expanded={modeMenuOpen}
                 title={t("agent.tooltip")}
               >
-                <activeMethod.icon size={13} className="text-fg-3" />
-                <span className="hidden @[480px]:inline">
+                <activeMethod.icon size={13} className="shrink-0 text-fg-3" />
+                <span className="hidden min-w-0 truncate @[480px]:block">
                   {`${t("work.method")} · ${t(`work.method.${workMethod}`)}`}
                 </span>
                 <ChevronDown size={11} className="text-fg-3" />
@@ -742,7 +726,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
                           }`}
                         >
                           {selected ? (
-                            <Check size={13} className="mt-[2px] shrink-0 text-accent" />
+                            <CheckIcon size={13} className="mt-[2px] shrink-0 text-accent" />
                           ) : (
                             <Icon size={13} className="mt-[2px] shrink-0 text-fg-3" />
                           )}
@@ -764,13 +748,13 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
             )}
 
             {/* right cluster — model · mic · send */}
-            <div className="ml-auto flex items-center gap-1">
+            <div className="ml-auto flex min-w-0 items-center gap-1">
               <ReasoningPicker sessionId={resolvedId} modelName={model?.name ?? t("status.noModel")} disabled={generating || !!delegatedParentId} />
               {dictating ? (
                 <button
                   type="button"
                   onClick={stopDictation}
-                  className="aq-focus-ring flex h-7 items-center gap-1.5 rounded-sm bg-error-soft px-2 text-[11.5px] font-medium text-error transition-colors hover:bg-error-soft"
+                  className="aq-focus-ring flex h-7 shrink-0 items-center gap-1.5 rounded-sm bg-error-soft px-2 text-[11.5px] font-medium text-error transition-colors hover:bg-error-soft"
                   aria-label={t("chat.voice.stop")}
                   title={t("chat.voice.stop")}
                 >
@@ -781,7 +765,7 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
                 <button
                   type="button"
                   onClick={startDictation}
-                  className={`aq-focus-ring flex h-7 items-center justify-center rounded-sm px-2 transition-colors ${
+                  className={`aq-focus-ring flex h-7 shrink-0 items-center justify-center rounded-sm px-2 transition-colors ${
                     recording
                       ? "bg-accent-soft text-accent"
                       : "text-fg-3 hover:bg-surface-hover hover:text-fg-1"
@@ -797,22 +781,22 @@ export function Composer({ targetSessionId }: { targetSessionId?: string } = {})
                 <button
                   type="button"
                   onClick={() => stopGeneration(resolvedId)}
-                  className="aq-focus-ring flex h-8 w-8 items-center justify-center rounded-full bg-surface-3 text-fg-1 transition-colors hover:bg-surface-hover"
+                  className="aq-focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-3 text-fg-1 transition-colors hover:bg-surface-hover"
                   aria-label={t("chat.stop")}
                   title={t("chat.stop")}
                 >
-                  <Square size={12} className="fill-current" />
+                  <StopIcon size={13} />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={submit}
                   disabled={!draft.trim() || !!delegatedParentId}
-                  className="aq-focus-ring flex h-8 w-8 items-center justify-center rounded-full bg-accent text-on-accent transition-all duration-100 hover:bg-accent-hover active:translate-y-px disabled:pointer-events-none disabled:opacity-40"
+                  className="aq-focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent transition-all duration-100 hover:bg-accent-hover active:translate-y-px disabled:pointer-events-none disabled:opacity-40"
                   aria-label={t("composer.send")}
                   title={t("composer.send")}
                 >
-                  <ArrowUp size={16} strokeWidth={2.5} />
+                  <SendIcon size={15} />
                 </button>
               )}
             </div>

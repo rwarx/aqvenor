@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { RotateCcw } from "lucide-react";
+import { UndoIcon } from "./icons";
 import type { Locale } from "../../lib/aqvenor/types";
 
 const copy = {
@@ -25,7 +25,7 @@ export class RecoveryBoundary extends Component<{ children: ReactNode; locale?: 
           <p className="text-sm leading-relaxed text-fg-2">{text.detail}</p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => this.setState({ failed: false })}>
-              <RotateCcw size={15} aria-hidden="true" />{text.retry}
+              <UndoIcon size={15} aria-hidden="true" />{text.retry}
             </button>
             <button type="button" className="rounded-md border border-line px-4 py-2 text-sm hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => window.location.reload()}>{text.reload}</button>
           </div>

@@ -1,7 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Bot, Brain, Check, ChevronDown, Copy, Paperclip, Pencil, RefreshCw, Sparkles, Trash2, X, Zap } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import {
+  AgentIcon,
+  AttachIcon,
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  EditIcon,
+  ErrorIcon,
+  ReasoningIcon,
+  RefreshIcon,
+  SparkleIcon,
+  TrashIcon,
+  UserIcon,
+} from "@/components/aqvenor/icons";
 import type { Message } from "@/lib/aqvenor/types";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
@@ -43,7 +57,7 @@ function UserMessage({ message, sessionId }: { message: Message; sessionId?: str
                 key={a.id}
                 className="flex items-center gap-1.5 rounded-sm border border-line-faint bg-surface-1 px-2 py-1 text-[11px] text-fg-2"
               >
-                <Paperclip size={10} className="text-fg-3" />
+                <AttachIcon size={10} className="text-fg-3" />
                 {a.name}
                 <span className="font-mono text-[9.5px] text-fg-3">{fmtInt(a.sizeKb, t.locale)} KB</span>
               </span>
@@ -70,7 +84,7 @@ function UserMessage({ message, sessionId }: { message: Message; sessionId?: str
               aria-label={t("common.copy")}
               title={t("common.copy")}
             >
-              {copied ? <Check size={11} className="text-success" /> : <Copy size={11} />}
+              {copied ? <CheckIcon size={11} className="text-success" /> : <CopyIcon size={11} />}
             </button>
             <button
               type="button"
@@ -80,11 +94,12 @@ function UserMessage({ message, sessionId }: { message: Message; sessionId?: str
               aria-label={t("common.edit")}
               title={t("common.edit")}
             >
-              <Pencil size={11} />
+              <EditIcon size={11} />
             </button>
           </div>
         </div>
-        <span className="pr-1 text-[10px] text-fg-3">
+        <span className="flex items-center gap-1 pr-1 text-[10px] text-fg-3">
+          <UserIcon size={9} className="text-fg-3" aria-hidden />
           {fmtTimeShort(message.createdAt, t.locale)}
         </span>
       </div>
@@ -106,7 +121,7 @@ function ReasoningBlock({ text, streaming }: { text: string; streaming?: boolean
         aria-expanded={open}
         className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left transition-colors hover:bg-surface-hover"
       >
-        <Brain size={12} className={`shrink-0 text-accent ${streaming ? "animate-pulse" : ""}`} aria-hidden />
+        <ReasoningIcon size={12} className={`shrink-0 text-accent ${streaming ? "animate-pulse" : ""}`} aria-hidden />
         <span className="shrink-0 text-[11px] font-medium text-fg-2">{t("chat.reasoning")}</span>
         <span className="min-w-0 flex-1" />
         <ChevronDown
@@ -146,9 +161,9 @@ function AssistantMessage({ message, sessionId }: { message: Message; sessionId?
       <div className="mb-1.5 flex items-center gap-2">
         <span className="flex h-[18px] w-[18px] items-center justify-center rounded-xs bg-accent-soft text-accent">
           {streaming ? (
-            <Sparkles size={10} className="animate-pulse-dot" />
+            <SparkleIcon size={10} className="animate-pulse-dot" />
           ) : (
-            <Bot size={10} />
+            <AgentIcon size={10} />
           )}
         </span>
         <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-fg-2">
@@ -159,7 +174,7 @@ function AssistantMessage({ message, sessionId }: { message: Message; sessionId?
             className="animate-rise flex items-center gap-1 rounded-full border border-line-faint bg-sunken px-1.5 py-px font-mono text-[9px] tracking-[0.04em] text-fg-3"
             title={t("chat.skills.tooltip")}
           >
-            <Zap size={9} className="shrink-0 text-warning" aria-hidden />
+            <SparkleIcon size={9} className="shrink-0 text-warning" aria-hidden />
             {message.skills.join(" · ")}
           </span>
         )}
@@ -206,7 +221,7 @@ function AssistantMessage({ message, sessionId }: { message: Message; sessionId?
       {/* run failure — surfaced inline so a failed send never reads as an empty reply */}
       {message.error && (
         <div className="mt-1.5 flex items-start gap-2 rounded-md border border-error/40 bg-error-soft px-3 py-2">
-          <AlertTriangle size={13} className="mt-0.5 shrink-0 text-error" aria-hidden />
+          <ErrorIcon size={13} className="mt-0.5 shrink-0 text-error" aria-hidden />
           <div className="min-w-0 flex-1">
             {message.errorKind && errorKindLabel(t, message.errorKind) && (
               <p className="text-[12px] font-semibold leading-[1.5] text-error">
@@ -222,7 +237,7 @@ function AssistantMessage({ message, sessionId }: { message: Message; sessionId?
               aria-label={t("chat.retry")}
               title={t("chat.retry")}
             >
-              <RefreshCw size={11} />
+              <RefreshIcon size={11} />
               {t("chat.retry")}
             </button>
           </div>
@@ -257,7 +272,7 @@ function AssistantMessage({ message, sessionId }: { message: Message; sessionId?
             aria-label={t("common.copy")}
             title={t("common.copy")}
           >
-            {copied ? <Check size={11} className="text-success" /> : <Copy size={11} />}
+            {copied ? <CheckIcon size={11} className="text-success" /> : <CopyIcon size={11} />}
           </button>
           <button
             type="button"
@@ -267,7 +282,7 @@ function AssistantMessage({ message, sessionId }: { message: Message; sessionId?
             aria-label={t("chat.regenerate")}
             title={t("chat.regenerate")}
           >
-            <RefreshCw size={11} />
+            <RefreshIcon size={11} />
           </button>
           <button
             type="button"
@@ -285,7 +300,7 @@ function AssistantMessage({ message, sessionId }: { message: Message; sessionId?
             aria-label={t("common.delete")}
             title={t("common.delete")}
           >
-            <Trash2 size={11} />
+            <TrashIcon size={11} />
           </button>
         </div>
       )}
@@ -306,7 +321,7 @@ export function FoldedNotice({ count }: { count: number }) {
   const t = useT();
   return (
     <div className="flex items-center gap-2 rounded-md border border-dashed border-line px-3 py-2 text-[11.5px] text-fg-3">
-      <X size={0} className="hidden" aria-hidden />
+      <CloseIcon size={0} className="hidden" aria-hidden />
       <span>{t.p("chat.folded", count)}</span>
     </div>
   );

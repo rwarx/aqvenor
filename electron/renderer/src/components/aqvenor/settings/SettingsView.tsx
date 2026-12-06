@@ -2,24 +2,21 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { ChevronDown, Github, Loader2, Monitor } from "lucide-react";
 import {
-  AlertTriangle,
-  ArrowUpRight,
-  Check,
-  ChevronDown,
-  Copy,
-  FolderOpen,
-  Github,
-  Lock,
-  Loader2,
-  Monitor,
-  Moon,
-  RotateCcw,
-  Search,
-  Sun,
-  Terminal,
-  X,
-} from "lucide-react";
+  CheckIcon as Check,
+  CloseIcon as X,
+  CopyIcon as Copy,
+  ErrorIcon as AlertTriangle,
+  FolderOpenIcon as FolderOpen,
+  LinkIcon as ArrowUpRight,
+  LockIcon as Lock,
+  MoonIcon as Moon,
+  SearchIcon as Search,
+  SunIcon as Sun,
+  TerminalIcon as Terminal,
+  UndoIcon as RotateCcw,
+} from "@/components/aqvenor/icons";
 import { cn } from "@/lib/utils";
 import { APP_ZOOM_PRESETS, applyAppZoom, useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";

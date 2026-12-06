@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { FolderOpen, Keyboard, Link2, Redo2, Sparkles, Undo2 } from "lucide-react";
+import {
+  CommandIcon,
+  FolderOpenIcon,
+  LinkIcon,
+  RedoIcon,
+  SparkleIcon,
+  UndoIcon,
+} from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { useModel } from "@/lib/aqvenor/useModel";
@@ -55,7 +62,7 @@ const selectedEdgeKind = useAqvenor((s) => {
     <footer className="flex h-7 shrink-0 items-center gap-3 border-t border-line-faint bg-surface-1 px-3">
       {/* left: workspace */}
       <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-fg-2" title={root ?? undefined}>
-        <FolderOpen size={11} className="shrink-0 text-fg-3" />
+        <FolderOpenIcon size={11} className="shrink-0 text-fg-3" />
         <span className="truncate">{projectName}</span>
       </span>
 
@@ -75,7 +82,7 @@ const selectedEdgeKind = useAqvenor((s) => {
       {generating && (
         <span className="hidden items-center gap-1.5 text-[11px] text-fg-3 md:flex">
           <span className="h-2.5 w-px bg-line" />
-          <Sparkles size={11} className="animate-pulse-dot text-accent" />
+          <SparkleIcon size={11} className="animate-pulse-dot text-accent" />
           <span className="text-fg-2">{runnerLabel || t("status.generating")}</span>
         </span>
       )}
@@ -93,7 +100,7 @@ const selectedEdgeKind = useAqvenor((s) => {
           title={t("cheatsheet.palette") + "  ?"}
           className="hidden sm:flex"
         >
-          <Keyboard size={11} />
+          <CommandIcon size={11} />
         </AqToolButton>
 
         {spatial && (
@@ -105,7 +112,7 @@ const selectedEdgeKind = useAqvenor((s) => {
                 className="aq-focus-ring hidden items-center gap-1 rounded-[3px] border border-line-faint bg-sunken px-1.5 py-px font-mono text-[10px] uppercase tracking-wider text-fg-3 transition-colors duration-100 hover:border-accent-border/60 hover:text-accent sm:flex"
                 title={t("status.edgeTitle")}
               >
-                <Link2 size={10} aria-hidden />
+                <LinkIcon size={10} aria-hidden />
                 {t(`edgekind.${selectedEdgeKind}`)}
               </button>
             )}
@@ -127,10 +134,10 @@ const selectedEdgeKind = useAqvenor((s) => {
             </button>
             <span className="flex items-center gap-0.5">
               <AqToolButton size={20} onClick={undoCanvas} disabled={!canUndo} aria-label={t("status.undo")} title={t("status.undo")}>
-                <Undo2 size={11} />
+                <UndoIcon size={11} />
               </AqToolButton>
               <AqToolButton size={20} onClick={redoCanvas} disabled={!canRedo} aria-label={t("status.redo")} title={t("status.redo")}>
-                <Redo2 size={11} />
+                <RedoIcon size={11} />
               </AqToolButton>
             </span>
           </>

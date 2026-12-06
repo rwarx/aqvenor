@@ -19,7 +19,7 @@ const RENDERER_ENTRY = path.join(__dirname, "..", "dist", "renderer", "index.htm
 const DEV_URL = process.env.AQVENOR_RENDERER_URL || "http://127.0.0.1:5173";
 const isDev = !app.isPackaged;
 
-const SIDECAR_PORT = 45631;
+const SIDECAR_PORT = Number(process.env.AQVENOR_SIDECAR_PORT) || 45631;
 const LOOPBACK_URL = `http://127.0.0.1:${SIDECAR_PORT}`;
 
 /* Largest file the renderer may pull off disk directly, in bytes. Every ordinary source file and
@@ -637,6 +637,9 @@ function registerIpc() {
 /* Two instances of this application means two sidecars, and the second one fails to bind port 45631
    while both windows talk to the first - so the second launch is refused and the running window is
    brought forward instead. */
+if (process.env.AQVENOR_USER_DATA) {
+  app.setPath("userData", process.env.AQVENOR_USER_DATA);
+}
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {

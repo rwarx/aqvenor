@@ -1,41 +1,39 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronRight, CornerDownRight } from "lucide-react";
 import {
-  Activity,
-  Eye,
-  EyeOff,
-  Frame,
-  ListTodo,
-  FileCode2,
-  Files,
-  Folder,
-  FolderOpen,
-  FolderPlus,
-  ChevronRight,
-  Check,
-  Columns2,
-  CornerDownRight,
-  GitBranch,
-  GitFork,
-  MessageSquare,
-  Moon,
-  MoreHorizontal,
-  PanelRight,
-  Pencil,
-  Pin,
-  PinOff,
-  Plus,
-  Search,
-  Settings,
-  Store,
-  Sun,
-  Trash2,
-  Users,
-  Waypoints,
-  Workflow,
-  X,
-} from "lucide-react";
+  ChatIcon,
+  CanvasIcon,
+  GraphIcon,
+  FilesIcon,
+  CodeIcon,
+  GitIcon,
+  TrajectoryIcon,
+  TasksIcon,
+  WorkflowsIcon,
+  ModelsIcon,
+  SettingsIcon,
+  SearchIcon,
+  PlusIcon,
+  CloseIcon,
+  CheckIcon,
+  EditIcon,
+  TrashIcon,
+  PinIcon,
+  PinOffIcon,
+  ForkIcon,
+  SplitIcon,
+  MoreIcon,
+  MoreVerticalIcon,
+  SunIcon,
+  MoonIcon,
+  EyeIcon,
+  EyeOffIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  UsersIcon,
+} from "@/components/aqvenor/icons";
 import { sessionModeOf, useAqvenor } from "@/lib/aqvenor/store";
 import { openWorkspaceByPath, pickFolderPath } from "@/lib/aqvenor/sync";
 import { useT } from "@/lib/aqvenor/useT";
@@ -72,14 +70,14 @@ function relativeTime(ts: number, t: (k: string, ...a: (string | number)[]) => s
 }
 
 const NAV: { id: Surface; icon: React.ElementType; key: string }[] = [
-  { id: "chat", icon: MessageSquare, key: "nav.chat" },
-  { id: "canvas", icon: Frame, key: "nav.canvas" },
-  { id: "graph", icon: Waypoints, key: "nav.graph" },
-  { id: "files", icon: Files, key: "nav.files" },
-  { id: "code", icon: FileCode2, key: "nav.code" },
-  { id: "git", icon: GitBranch, key: "nav.git" },
-  { id: "trajectory", icon: Activity, key: "nav.trajectory" },
-  { id: "tasks", icon: ListTodo, key: "nav.tasks" },
+  { id: "chat", icon: ChatIcon, key: "nav.chat" },
+  { id: "canvas", icon: CanvasIcon, key: "nav.canvas" },
+  { id: "graph", icon: GraphIcon, key: "nav.graph" },
+  { id: "files", icon: FilesIcon, key: "nav.files" },
+  { id: "code", icon: CodeIcon, key: "nav.code" },
+  { id: "git", icon: GitIcon, key: "nav.git" },
+  { id: "trajectory", icon: TrajectoryIcon, key: "nav.trajectory" },
+  { id: "tasks", icon: TasksIcon, key: "nav.tasks" },
 ];
 
 function NavItem({
@@ -161,7 +159,7 @@ function NavItem({
         {!collapsed && <span className="truncate text-[12.5px] font-medium">{label}</span>}
         {!collapsed && editing && (
           <span className="ml-auto flex shrink-0 items-center gap-1 text-fg-3">
-            {visible ? <Eye size={12} /> : <EyeOff size={12} />}
+            {visible ? <EyeIcon size={12} /> : <EyeOffIcon size={12} />}
           </span>
         )}
         {!collapsed && !editing && badge !== undefined && badge > 0 && (
@@ -186,7 +184,7 @@ function NavItem({
           title={t("dock.openBeside")}
           className="aq-focus-ring absolute right-1 top-1/2 z-10 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-xs text-fg-3 opacity-0 transition-opacity duration-100 hover:bg-surface-3 hover:text-fg-1 focus-visible:opacity-100 group-hover/nav:opacity-100"
         >
-          <PanelRight size={11} aria-hidden />
+          <SplitIcon size={11} aria-hidden />
         </button>
       )}
 
@@ -211,7 +209,7 @@ function NavItem({
             }}
             className="flex h-7 w-full items-center gap-2 rounded-xs px-2 text-[12px] text-fg-2 transition-colors hover:bg-surface-hover hover:text-fg-1"
           >
-            <PanelRight size={12} />
+            <SplitIcon size={12} />
             <span className="truncate">{t("dock.openBeside")}</span>
           </button>
           <div className="px-2 py-1 text-[11px] text-fg-3">{t("dock.openBesideHint")}</div>
@@ -345,7 +343,7 @@ function SessionRow({
           active ? "bg-accent-soft" : "hover:bg-surface-hover"
         }`}
       >
-        {session.pinned && <Pin size={10} className="shrink-0 text-warning" />}
+        {session.pinned && <PinIcon size={10} className="shrink-0 text-warning" />}
         <span
           title={session.preview ? `${session.title} · ${session.preview}` : session.title}
           className={`min-w-0 flex-1 truncate text-[12px] font-medium ${active ? "text-accent" : "text-fg-1"}`}
@@ -376,7 +374,7 @@ function SessionRow({
           } hover:bg-surface-3 hover:text-fg-1`}
           aria-label={t("session.actions")}
         >
-          <MoreHorizontal size={12} />
+          <MoreIcon size={12} />
         </span>
       </button>
 
@@ -384,7 +382,7 @@ function SessionRow({
         <div className="absolute right-0 top-0 z-30 w-44 animate-settle rounded-md border border-line bg-surface-3 p-1 shadow-overlay">
           {[
             {
-              icon: Pencil,
+              icon: EditIcon,
               label: t("sidebar.rename"),
               action: () => {
                 setDraft(session.title);
@@ -392,17 +390,17 @@ function SessionRow({
               },
             },
             {
-              icon: session.pinned ? PinOff : Pin,
+              icon: session.pinned ? PinOffIcon : PinIcon,
               label: session.pinned ? t("sidebar.unpin") : t("sidebar.pin"),
               action: () => setSessionPinned(session.id, !session.pinned),
             },
             {
-              icon: GitFork,
+              icon: ForkIcon,
               label: t("sidebar.fork"),
               action: () => forkSession(session.id),
             },
             {
-              icon: Columns2,
+              icon: SplitIcon,
               label: t("sidebar.openBeside"),
               action: openBeside,
             },
@@ -439,7 +437,7 @@ function SessionRow({
               confirmingDelete ? "bg-error-soft font-medium text-error" : "text-error"
             }`}
           >
-            <Trash2 size={12} />
+            <TrashIcon size={12} />
             {confirmingDelete ? t("sidebar.confirmDelete") : t("common.delete")}
           </button>
 
@@ -458,7 +456,7 @@ function SessionRow({
                   }}
                   className="flex h-7 w-full items-center gap-2 rounded-xs px-2 text-[12px] text-fg-2 transition-colors hover:bg-surface-hover hover:text-fg-1"
                 >
-                  <X size={12} />
+                  <CloseIcon size={12} />
                   {t("sidebar.project.removeFrom")}
                 </button>
               )}
@@ -480,7 +478,7 @@ function SessionRow({
                         here ? "text-accent" : "text-fg-2 hover:bg-surface-hover hover:text-fg-1"
                       }`}
                     >
-                      {here ? <Check size={12} /> : <CornerDownRight size={12} className="text-fg-3" />}
+                      {here ? <CheckIcon size={12} /> : <CornerDownRight size={12} className="text-fg-3" />}
                       <span className="truncate">{p.name}</span>
                     </button>
                   );
@@ -590,9 +588,9 @@ function ProjectFolder({
             className={`shrink-0 text-fg-3 transition-transform duration-150 ${project.expanded ? "rotate-90" : ""}`}
           />
           {project.expanded ? (
-            <FolderOpen size={13} className="shrink-0 text-accent" />
+            <FolderOpenIcon size={13} className="shrink-0 text-accent" />
           ) : (
-            <Folder size={13} className="shrink-0 text-fg-3" />
+            <FolderIcon size={13} className="shrink-0 text-fg-3" />
           )}
           <span
             className="truncate text-[12px] font-semibold text-fg-1"
@@ -609,7 +607,7 @@ function ProjectFolder({
           aria-label={t("sidebar.project.newChat")}
           className="flex h-5 w-5 shrink-0 items-center justify-center rounded-xs text-fg-3 opacity-0 transition-opacity hover:bg-surface-3 hover:text-fg-1 group-hover/folder:opacity-100"
         >
-          <Plus size={12} />
+          <PlusIcon size={12} />
         </button>
         <button
           type="button"
@@ -619,7 +617,7 @@ function ProjectFolder({
             menuOpen ? "opacity-100" : "opacity-0 group-hover/folder:opacity-100"
           }`}
         >
-          <MoreHorizontal size={12} />
+          <MoreVerticalIcon size={12} />
         </button>
       </div>
 
@@ -633,7 +631,7 @@ function ProjectFolder({
             }}
             className="flex h-7 w-full items-center gap-2 rounded-xs px-2 text-[12px] text-fg-2 transition-colors hover:bg-surface-hover hover:text-fg-1"
           >
-            <Plus size={12} />
+            <PlusIcon size={12} />
             {t("sidebar.project.newChat")}
           </button>
           {isCode && project.workspacePath && (
@@ -645,7 +643,7 @@ function ProjectFolder({
               }}
               className="flex h-7 w-full items-center gap-2 rounded-xs px-2 text-[12px] text-fg-2 transition-colors hover:bg-surface-hover hover:text-fg-1"
             >
-              <FolderOpen size={12} />
+              <FolderOpenIcon size={12} />
               {t("sidebar.project.openWorkspace")}
             </button>
           )}
@@ -658,7 +656,7 @@ function ProjectFolder({
             }}
             className="flex h-7 w-full items-center gap-2 rounded-xs px-2 text-[12px] text-error transition-colors hover:bg-surface-hover"
           >
-            <Trash2 size={12} />
+            <TrashIcon size={12} />
             {t("sidebar.project.delete")}
           </button>
         </div>
@@ -829,9 +827,9 @@ export function Sidebar() {
         className={`flex ${collapsed ? "flex-col items-center gap-1 px-1.5" : "gap-0.5 px-2"} pb-1.5 pt-2`}
       >
         {([
-          { id: "chat", icon: MessageSquare, key: "work.mode.chat" },
-          { id: "cowork", icon: Users, key: "work.mode.cowork" },
-          { id: "code", icon: FileCode2, key: "work.mode.code" },
+          { id: "chat", icon: ChatIcon, key: "work.mode.chat" },
+          { id: "cowork", icon: UsersIcon, key: "work.mode.cowork" },
+          { id: "code", icon: CodeIcon, key: "work.mode.code" },
         ] as const).map(({ id, icon: Icon, key }) => {
           const active = ui.workMode === id;
           return (
@@ -857,8 +855,8 @@ export function Sidebar() {
 
       {/* rail — workflows / models (palette lives on its shortcuts) */}
       <nav className={`flex flex-col gap-px ${collapsed ? "px-1.5" : "px-2"} pb-1.5`}>
-        <NavItem surface="workflows" icon={Workflow} label={t("sidebar.rail.workflows")} collapsed={collapsed} onClick={() => setSurface("workflows")} />
-        <NavItem surface="models" icon={Store} label={t("sidebar.rail.models")} collapsed={collapsed} onClick={() => setSurface("models")} />
+        <NavItem surface="workflows" icon={WorkflowsIcon} label={t("sidebar.rail.workflows")} collapsed={collapsed} onClick={() => setSurface("workflows")} />
+        <NavItem surface="models" icon={ModelsIcon} label={t("sidebar.rail.models")} collapsed={collapsed} onClick={() => setSurface("models")} />
       </nav>
 
       <div className={`mx-3 h-px bg-line-faint ${collapsed ? "mx-2" : ""}`} />
@@ -880,7 +878,7 @@ export function Sidebar() {
                 navEdit ? "bg-accent-soft text-accent" : "text-fg-3 hover:bg-surface-hover hover:text-fg-1"
               }`}
             >
-              <Pencil size={11} />
+              <EditIcon size={11} />
             </button>
           </div>
         )}
@@ -925,7 +923,7 @@ export function Sidebar() {
                 aria-label={t("sidebar.project.new")}
                 className="aq-focus-ring flex h-5 items-center gap-1 rounded-xs px-1.5 text-[10px] font-medium text-fg-3 transition-colors hover:bg-surface-hover hover:text-fg-1"
               >
-                <FolderPlus size={12} />
+                <PlusIcon size={11} />
                 {t("sidebar.project.new")}
               </button>
             ) : (
@@ -948,7 +946,7 @@ export function Sidebar() {
           </div>
           <div className="px-2 pb-1">
             <div className="flex h-7 items-center gap-1.5 rounded-sm border border-line bg-sunken px-2 focus-within:border-line-strong">
-              <Search size={11} className="shrink-0 text-fg-3" />
+              <SearchIcon size={11} className="shrink-0 text-fg-3" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -958,7 +956,7 @@ export function Sidebar() {
               />
               {query && (
                 <button type="button" onClick={() => setQuery("")} aria-label={t("common.clear")} className="text-fg-3 hover:text-fg-1">
-                  <X size={11} />
+                  <CloseIcon size={11} />
                 </button>
               )}
             </div>
@@ -1063,14 +1061,14 @@ export function Sidebar() {
       {/* footer */}
       <div className={`flex items-center gap-1 border-t border-line-faint p-2 ${collapsed ? "flex-col" : ""}`}>
         <AqToolButton onClick={() => setSurface("settings")} active={useAqvenor.getState().surface === "settings"} aria-label={t("sidebar.settings")}>
-          <Settings size={14} />
+          <SettingsIcon size={14} />
         </AqToolButton>
         <AqToolButton
           onClick={() => void setUiPreferences({ theme: ui.theme === "dark" ? "light" : "dark" })}
           aria-label={t(`theme.${ui.theme === "dark" ? "light" : "dark"}`)}
           title={t(`theme.${ui.theme === "dark" ? "light" : "dark"}`)}
         >
-          {ui.theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+          {ui.theme === "dark" ? <SunIcon size={14} /> : <MoonIcon size={14} />}
         </AqToolButton>
         {!collapsed && (
           <span className="ml-auto pr-1 font-mono text-[10px] text-fg-3/70">v{pkg.version}</span>

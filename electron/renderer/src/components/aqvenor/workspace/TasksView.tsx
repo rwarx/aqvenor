@@ -1,7 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { Bot, Check, Cpu, MessageSquare, Target, Waypoints } from "lucide-react";
+import {
+  AgentIcon as Bot,
+  ChatIcon as MessageSquare,
+  CheckIcon as Check,
+  GraphIcon as Waypoints,
+  ModelsIcon as Cpu,
+  TargetIcon as Target,
+} from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { useModel } from "@/lib/aqvenor/useModel";

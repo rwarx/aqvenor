@@ -1,21 +1,20 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
+import { ChevronDown, CircleDot } from "lucide-react";
 import {
-  Brain,
-  Check,
-  ChevronDown,
-  CircleAlert,
-  CircleDot,
-  Cpu,
-  Globe,
-  Image as ImageIcon,
-  MonitorSmartphone,
-  PlugZap,
-  Plus,
-  Trash2,
-  Wrench,
-} from "lucide-react";
+  CheckIcon as Check,
+  DatabaseIcon as Brain,
+  ErrorIcon as CircleAlert,
+  GlobeIcon as Globe,
+  ImageAssetIcon as ImageIcon,
+  InspectorIcon as MonitorSmartphone,
+  McpIcon as PlugZap,
+  PlusIcon as Plus,
+  ReasoningIcon as Cpu,
+  ToolsIcon as Wrench,
+  TrashIcon as Trash2,
+} from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { MCP_BUILTINS, probeMcpServers } from "@/lib/aqvenor/mcp";

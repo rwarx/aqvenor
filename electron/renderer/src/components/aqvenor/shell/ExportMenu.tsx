@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, FileArchive, FileDown, Package } from "lucide-react";
+import { ArchiveIcon, ExportIcon, ImportIcon } from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { flushPendingWrites } from "@/lib/aqvenor/sync";
@@ -45,7 +45,7 @@ export function ExportMenu({ up = false }: { up?: boolean }) {
         aria-label={t("main.exportImport")}
         title={t("main.exportImport")}
       >
-        <Download size={14} />
+        <ExportIcon size={14} />
       </AqToolButton>
       {open && (
         <div
@@ -92,7 +92,7 @@ export function ExportMenu({ up = false }: { up?: boolean }) {
                     (item.bundle ? "text-accent hover:text-accent" : "text-fg-2 hover:text-fg-1")
                   }
                 >
-                  {item.bundle ? <FileArchive size={11} className="text-accent" /> : <Download size={11} className="text-fg-3" />}
+                  {item.bundle ? <ArchiveIcon size={11} className="text-accent" /> : <ExportIcon size={11} className="text-fg-3" />}
                   {item.label}
                 </button>
               ))}
@@ -107,7 +107,7 @@ export function ExportMenu({ up = false }: { up?: boolean }) {
             onClick={() => { setOpen(false); setProjectExportOpen(true); }}
             className="flex h-7 w-full items-center gap-2 rounded-xs px-2 text-[12px] text-fg-2 transition-colors hover:bg-surface-hover hover:text-fg-1"
           >
-            <Package size={11} className="text-fg-3" />
+            <ArchiveIcon size={11} className="text-fg-3" />
             {t("project.button")}
           </button>
           <button
@@ -115,7 +115,7 @@ export function ExportMenu({ up = false }: { up?: boolean }) {
             onClick={() => { setOpen(false); openBundleImport(); }}
             className="flex h-7 w-full items-center gap-2 rounded-xs px-2 text-[12px] text-fg-2 transition-colors hover:bg-surface-hover hover:text-fg-1"
           >
-            <FileDown size={11} className="text-fg-3" />
+            <ImportIcon size={11} className="text-fg-3" />
             {t("import.bundle")}
           </button>
           <div className="mt-1 border-t border-line-faint px-2 pb-1 pt-1.5 text-[10px] leading-snug text-fg-3">

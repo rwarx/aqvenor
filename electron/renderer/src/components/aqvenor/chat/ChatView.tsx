@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, CalendarDays, FolderOpen, Plus, Sparkles } from "lucide-react";
+import { ArrowDown } from "lucide-react";
+import { ClockIcon, FolderOpenIcon, PlusIcon, SparkleIcon } from "@/components/aqvenor/icons";
 import type { Message } from "@/lib/aqvenor/types";
 import { markChatVisible, unmarkChatVisible, useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
@@ -49,7 +50,7 @@ function DayDivider({ ts, label }: { ts: number; label: string }) {
     <div className="animate-fade my-4 flex items-center gap-3" role="separator" aria-label={label + " · " + date}>
       <span className="h-px flex-1 bg-line" aria-hidden />
       <span className="flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-[10px] font-medium text-fg-2">
-        <CalendarDays size={10} className="text-accent" aria-hidden />
+        <ClockIcon size={10} className="text-accent" aria-hidden />
         <span className="font-mono tracking-[0.04em]">{date}</span>
       </span>
       <span className="h-px flex-1 bg-line" aria-hidden />
@@ -137,7 +138,7 @@ function StartScreen({ targetSessionId, generating }: { targetSessionId?: string
           className="aq-focus-ring relative z-10 mb-3 flex h-7 animate-rise items-center gap-1.5 rounded-full border border-line bg-surface-1 px-3 text-[11.5px] text-fg-2 transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-fg-1"
           title={project ?? t("palette.openWorkspace")}
         >
-          <FolderOpen size={12} className="text-fg-3" />
+          <FolderOpenIcon size={12} className="text-fg-3" />
           <span className="max-w-[240px] truncate font-mono">{projectName ?? t("sidebar.openFolder")}</span>
         </button>
       )}
@@ -247,7 +248,7 @@ export function ChatView({ sessionId }: { sessionId?: string } = {}) {
         aria-label={t("work.newChat")}
         title={t("work.newChat")}
       >
-        <Plus size={15} />
+        <PlusIcon size={15} />
       </button>
       {/* transcript (own sub-wrapper so the bottom fade tracks the composer edge) */}
       {sessionId && !session ? (
@@ -300,7 +301,7 @@ export function ChatView({ sessionId }: { sessionId?: string } = {}) {
               {showThinking && (
                 <div className="animate-rise flex items-start gap-2 py-2" role="status" aria-live="polite">
                   <span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-xs bg-accent-soft text-accent">
-                    <Sparkles size={10} className="animate-pulse-dot" aria-hidden />
+                    <SparkleIcon size={10} className="animate-pulse-dot" aria-hidden />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="mb-1.5 flex items-center gap-2">

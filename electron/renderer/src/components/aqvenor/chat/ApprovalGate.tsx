@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Check, ChevronRight, ShieldAlert, X } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { CheckIcon, CloseIcon, ErrorIcon, ShieldIcon } from "@/components/aqvenor/icons";
 import type { Approval } from "@/lib/aqvenor/types";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
@@ -28,7 +29,7 @@ export function ApprovalGate({ approval, sessionId }: { approval: Approval; sess
       aria-label={t("approval.pending.title")}
     >
       <div className="flex items-center gap-2 border-b border-warning/25 bg-warning-soft/50 px-3.5 py-2">
-        <ShieldAlert size={14} className={`shrink-0 text-warning ${decided === null ? "animate-pulse-dot" : ""}`} />
+        <ShieldIcon size={14} className={`shrink-0 text-warning ${decided === null ? "animate-pulse-dot" : ""}`} />
         <span className="text-[12.5px] font-semibold text-fg-1">{t("approval.pending.title")}</span>
         <span className="ml-1 rounded-xs border border-warning/40 bg-warning-soft px-1.5 py-px font-mono text-[10px] uppercase text-warning">
           {approval.tool}
@@ -38,7 +39,7 @@ export function ApprovalGate({ approval, sessionId }: { approval: Approval; sess
 
       <div className="px-3.5 py-3">
         <p className="flex items-start gap-1.5 text-[12px] leading-snug text-fg-2">
-          <AlertTriangle size={12} className="mt-[2px] shrink-0 text-warning" />
+          <ErrorIcon size={12} className="mt-[2px] shrink-0 text-warning" />
           {approval.consequence}
         </p>
 
@@ -115,7 +116,7 @@ export function ApprovalGate({ approval, sessionId }: { approval: Approval; sess
               decided === "denied" ? "text-error" : "text-success"
             }`}
           >
-            {decided === "denied" ? <X size={12} /> : <Check size={12} />}
+            {decided === "denied" ? <CloseIcon size={12} /> : <CheckIcon size={12} />}
             {decided === "denied"
               ? t("approval.denied.toast")
               : decided === "allowed-for-run"

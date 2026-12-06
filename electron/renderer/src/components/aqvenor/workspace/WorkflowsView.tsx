@@ -1,7 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, FileText, FlaskConical, GitCompare, Globe, Loader2, Play, Settings2, Terminal, Users, Wrench } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import {
+  CheckIcon as Check,
+  DiffIcon as GitCompare,
+  FileIcon as FileText,
+  GlobeIcon as Globe,
+  PlayIcon as Play,
+  ShieldIcon as FlaskConical,
+  SlidersIcon as Settings2,
+  TerminalIcon as Terminal,
+  ToolsIcon as Wrench,
+  UsersIcon as Users,
+} from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { tools as toolsApi } from "@/lib/aqvenor/backend";

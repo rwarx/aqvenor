@@ -1,21 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
 import {
-  Archive,
-  Check,
-  Download,
-  FileCode2,
-  FileJson,
-  FileText,
-  Folder,
-  Loader2,
-  Package,
-  RefreshCw,
-  Search,
-  Terminal,
-  X,
-} from "lucide-react";
+  ArchiveIcon,
+  CheckIcon,
+  CloseIcon,
+  CodeIcon,
+  DatabaseIcon,
+  ErrorIcon,
+  ExportIcon,
+  FileIcon,
+  FolderIcon,
+  RefreshIcon,
+  SearchIcon,
+  TerminalIcon,
+} from "@/components/aqvenor/icons";
 import { useT } from "@/lib/aqvenor/useT";
 import { fmtBytes, fmtInt } from "@/lib/aqvenor/format";
 import { AqToolButton, Overline } from "@/components/aqvenor/ui";
@@ -38,9 +38,9 @@ function kb(bytes: number, locale: "en" | "ru" | "de"): string {
 }
 
 function fileIcon(p: string) {
-  if (p.endsWith(".json")) return FileJson;
-  if (p.endsWith(".ts") || p.endsWith(".tsx") || p.endsWith(".prisma")) return FileCode2;
-  return FileText;
+  if (p.endsWith(".json")) return DatabaseIcon;
+  if (p.endsWith(".ts") || p.endsWith(".tsx") || p.endsWith(".prisma")) return CodeIcon;
+  return FileIcon;
 }
 
 function triggerDownload(url: string) {
@@ -121,7 +121,7 @@ export function ProjectExportDialog({ onClose }: { onClose: () => void }) {
       <div className="group/card flex flex-col gap-3 rounded-lg border border-line bg-surface-2 p-4 transition-all duration-150 hover:border-accent-border hover:bg-surface-hover">
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-1 text-accent transition-colors group-hover/card:border-accent-border group-hover/card:bg-accent-soft">
-            {isZip ? <Archive size={16} /> : <FileText size={16} />}
+            {isZip ? <ArchiveIcon size={16} /> : <FileIcon size={16} />}
           </div>
           <div className="min-w-0">
             <div className="text-[13px] font-semibold text-fg-1">
@@ -144,7 +144,7 @@ export function ProjectExportDialog({ onClose }: { onClose: () => void }) {
           }}
           className="aq-focus-ring mt-auto flex h-8 items-center justify-center gap-2 rounded-md border border-accent-border bg-accent-soft px-3 text-[12px] font-semibold text-accent transition-all duration-150 hover:bg-accent hover:text-on-accent active:scale-[0.99]"
         >
-          {done ? <Check size={14} /> : <Download size={14} />}
+          {done ? <CheckIcon size={14} /> : <ExportIcon size={14} />}
           {done ? "OK" : isZip ? t("project.zip.cta") : t("project.single.cta")}
         </button>
       </div>
@@ -164,14 +164,14 @@ export function ProjectExportDialog({ onClose }: { onClose: () => void }) {
         {/* header */}
         <div className="flex shrink-0 items-center gap-3 border-b border-line-faint px-5 py-3.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface-2">
-            <Package size={15} className="text-accent" />
+            <ArchiveIcon size={15} className="text-accent" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[14px] font-semibold text-fg-1">{t("project.title")}</div>
             <div className="text-[11px] text-fg-3">{t("project.subtitle")}</div>
           </div>
           <AqToolButton onClick={onClose} aria-label={t("common.close")} title={t("common.close")}>
-            <X size={14} />
+            <CloseIcon size={14} />
           </AqToolButton>
         </div>
 
@@ -187,7 +187,7 @@ export function ProjectExportDialog({ onClose }: { onClose: () => void }) {
           {error && (
             <div className="flex flex-col items-center gap-3 py-16 text-center">
               <div className="flex h-10 w-10 items-center justify-center rounded-md border border-error-border bg-error-soft text-error">
-                <X size={18} />
+                <ErrorIcon size={18} />
               </div>
               <div className="text-[13px] text-fg-1">{t("project.error")}</div>
               <button
@@ -201,7 +201,7 @@ export function ProjectExportDialog({ onClose }: { onClose: () => void }) {
                 }}
                 className="aq-focus-ring flex h-8 items-center gap-2 rounded-md border border-line bg-surface-2 px-3 text-[12px] font-medium text-fg-1 hover:bg-surface-hover"
               >
-                <RefreshCw size={13} />
+                <RefreshIcon size={13} />
                 {t("project.retry")}
               </button>
             </div>
@@ -228,18 +228,18 @@ export function ProjectExportDialog({ onClose }: { onClose: () => void }) {
                 <Overline className="mb-2">{t("project.run.title")}</Overline>
                 <div className="flex flex-col gap-1.5 font-mono text-[12px]">
                   <div className="flex items-center gap-2 text-fg-1">
-                    <Terminal size={12} className="shrink-0 text-fg-3" aria-hidden />
+                    <TerminalIcon size={12} className="shrink-0 text-fg-3" aria-hidden />
                     <span className="text-success">bun install</span>
                   </div>
                   <div className="flex items-center gap-2 text-fg-1">
-                    <Terminal size={12} className="shrink-0 text-fg-3" aria-hidden />
+                    <TerminalIcon size={12} className="shrink-0 text-fg-3" aria-hidden />
                     <span className="text-success">bun run dev</span>
                     <span className="text-fg-3">→</span>
                     <span className="text-accent">http://localhost:3000</span>
                   </div>
                 </div>
                 <div className="mt-2 flex items-center gap-1.5 text-[11px] text-fg-3">
-                  <Check size={11} className="shrink-0 text-success" aria-hidden />
+                  <CheckIcon size={11} className="shrink-0 text-success" aria-hidden />
                   {t("project.readmeNote")}
                 </div>
               </div>
@@ -247,7 +247,7 @@ export function ProjectExportDialog({ onClose }: { onClose: () => void }) {
               {/* file tree */}
               <div className="overflow-hidden rounded-lg border border-line-faint">
                 <div className="flex items-center gap-2 border-b border-line-faint bg-surface-2 px-3 py-2">
-                  <Search size={12} className="shrink-0 text-fg-3" aria-hidden />
+                  <SearchIcon size={12} className="shrink-0 text-fg-3" aria-hidden />
                   <input
                     ref={filterRef}
                     value={filter}
@@ -264,7 +264,7 @@ export function ProjectExportDialog({ onClose }: { onClose: () => void }) {
                       className="aq-focus-ring shrink-0 rounded-sm p-0.5 text-fg-3 hover:text-fg-1"
                       aria-label={t("common.close")}
                     >
-                      <X size={11} />
+                      <CloseIcon size={11} />
                     </button>
                   )}
                 </div>
@@ -276,7 +276,7 @@ export function ProjectExportDialog({ onClose }: { onClose: () => void }) {
                   {groups.map((g) => (
                     <div key={g.name}>
                       <div className="sticky top-0 z-[1] flex items-center gap-2 border-b border-line-faint bg-surface-1/95 px-3 py-1.5 backdrop-blur-sm">
-                        <Folder size={11} className="shrink-0 text-accent" aria-hidden />
+                        <FolderIcon size={11} className="shrink-0 text-accent" aria-hidden />
                         <span className="font-mono text-[11px] font-semibold text-fg-1">
                           {g.name === "(root)" ? "/" : `${g.name}/`}
                         </span>

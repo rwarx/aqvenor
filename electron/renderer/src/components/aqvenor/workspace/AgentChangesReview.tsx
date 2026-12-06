@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Bookmark, Check, FileStack, FileText, X } from "lucide-react";
+import {
+  BookmarkIcon as Bookmark,
+  CheckIcon as Check,
+  CloseIcon as X,
+  FileIcon as FileText,
+  FilesIcon as FileStack,
+} from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { computeUnifiedDiff, diffStats } from "@/lib/aqvenor/diff";

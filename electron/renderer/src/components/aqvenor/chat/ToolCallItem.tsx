@@ -1,14 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  AlertTriangle,
-  Ban,
-  Check,
-  ChevronDown,
-  Loader2,
-  Terminal,
-} from "lucide-react";
+import { ChevronDown, Loader2 } from "lucide-react";
+import { CheckIcon, ErrorIcon, ShieldIcon, TerminalIcon } from "@/components/aqvenor/icons";
 import type { ToolCall } from "@/lib/aqvenor/types";
 import { useT } from "@/lib/aqvenor/useT";
 import { AqBadge } from "@/components/aqvenor/ui";
@@ -20,13 +14,13 @@ function stateVisual(state: ToolCall["state"]) {
     case "running":
       return { icon: Loader2, className: "text-warning animate-spin-slow", label: "tool.running" };
     case "succeeded":
-      return { icon: Check, className: "text-success", label: "tool.done" };
+      return { icon: CheckIcon, className: "text-success", label: "tool.done" };
     case "failed":
-      return { icon: AlertTriangle, className: "text-error", label: "tool.failed" };
+      return { icon: ErrorIcon, className: "text-error", label: "tool.failed" };
     case "denied":
-      return { icon: Ban, className: "text-error", label: "tool.denied" };
+      return { icon: ShieldIcon, className: "text-error", label: "tool.denied" };
     default:
-      return { icon: Terminal, className: "text-fg-3", label: "tool.waiting" };
+      return { icon: TerminalIcon, className: "text-fg-3", label: "tool.waiting" };
   }
 }
 

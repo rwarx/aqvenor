@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, CheckCheck, RotateCcw, Undo2 } from "lucide-react";
+import {
+  CheckIcon as Check,
+  CheckIcon as CheckCheck,
+  UndoIcon as RotateCcw,
+  UndoIcon as Undo2,
+} from "@/components/aqvenor/icons";
 import { applyHunkSelection, computeHunks, hunkDiffLines } from "@/lib/aqvenor/diff";
 import { DiffView } from "@/components/aqvenor/chat/DiffView";
 import { useT } from "@/lib/aqvenor/useT";

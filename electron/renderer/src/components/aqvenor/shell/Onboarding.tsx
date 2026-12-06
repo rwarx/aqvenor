@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, FileCode2, MessageSquare, Users } from "lucide-react";
+import { ChatIcon, CheckIcon, CodeIcon, UsersIcon } from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import type { WorkMode } from "@/lib/aqvenor/types";
@@ -11,9 +11,9 @@ import type { WorkMode } from "@/lib/aqvenor/types";
    cowork is a document/text/business agent, code folds in the whole dev
    workspace. Shown once, until ui.modeChosen is set. */
 const MODES: { id: WorkMode; icon: React.ElementType }[] = [
-  { id: "chat", icon: MessageSquare },
-  { id: "cowork", icon: Users },
-  { id: "code", icon: FileCode2 },
+  { id: "chat", icon: ChatIcon },
+  { id: "cowork", icon: UsersIcon },
+  { id: "code", icon: CodeIcon },
 ];
 
 export function Onboarding() {
@@ -69,7 +69,7 @@ export function Onboarding() {
                 <span className="text-[11.5px] leading-snug text-fg-3">{t(`onboarding.${id}.desc`)}</span>
                 {active && (
                   <span className="absolute right-2.5 top-2.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-on-accent">
-                    <Check size={11} />
+                    <CheckIcon size={11} />
                   </span>
                 )}
               </button>

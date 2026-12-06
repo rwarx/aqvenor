@@ -1,6 +1,10 @@
 "use client";
 
-import { Download, RefreshCw, RotateCcw } from "lucide-react";
+import {
+  ImportIcon as Download,
+  RefreshIcon as RefreshCw,
+  UndoIcon as RotateCcw,
+} from "@/components/aqvenor/icons";
 import { AqCard, AqGhostButton, Divider } from "../ui";
 import { useT } from "@/lib/aqvenor/useT";
 import { useAppUpdates } from "@/lib/aqvenor/updates";

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { ReasoningIcon, UndoIcon } from "@/components/aqvenor/icons";
 import { useAnchoredPopup } from "@/hooks/use-anchored-popup";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
@@ -49,7 +50,8 @@ export function ReasoningPicker({ sessionId, modelName, disabled = false }: { se
       className="aq-focus-ring flex h-7 min-w-0 items-center gap-1.5 rounded-sm px-2 text-[11.5px] transition-colors hover:bg-surface-hover active:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50">
       <span className="max-w-28 truncate font-medium text-fg-1">{modelName}</span>
       <span className="text-fg-3" aria-hidden>·</span>
-      <span className="text-fg-2">{t("reasoning." + reasoningLevel)}</span>
+      <ReasoningIcon size={11} className="shrink-0 text-fg-3" aria-hidden />
+      <span className="min-w-0 truncate text-fg-2">{t("reasoning." + reasoningLevel)}</span>
       <ChevronDown size={11} className="shrink-0 text-fg-2" aria-hidden />
     </button>
     {open && placement && createPortal(
@@ -67,7 +69,7 @@ export function ReasoningPicker({ sessionId, modelName, disabled = false }: { se
             </div>
             <button type="button" onClick={() => setPreferences(sessionId, { reasoningLevel: "medium" })}
               className="aq-focus-ring flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-fg-2 hover:bg-surface-hover hover:text-fg-1 active:bg-accent-soft"
-              aria-label={t("reasoning.reset")} title={t("reasoning.reset")}><RotateCcw size={12} aria-hidden /></button>
+              aria-label={t("reasoning.reset")} title={t("reasoning.reset")}><UndoIcon size={12} aria-hidden /></button>
           </div>
           <div className="aq-reasoning-slider relative mt-2"
             style={{ "--aq-reasoning-progress": index / (REASONING_LEVELS.length - 1) } as CSSProperties}>

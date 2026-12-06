@@ -1,27 +1,28 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { LucideIcon } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import {
-  Blocks,
-  Check,
-  Cpu,
-  ExternalLink,
-  Loader2,
-  Orbit,
-  Plus,
-  RefreshCw,
-  Route,
-  Search,
-  Server,
-  SlidersHorizontal,
-  Sparkles,
-  Trash2,
-  Waves,
-  Wind,
-  X,
-  Zap,
-} from "lucide-react";
+  AgentIcon,
+  CheckIcon,
+  CloseIcon,
+  DatabaseIcon,
+  GlobeIcon,
+  GraphIcon,
+  KeyIcon,
+  LinkIcon,
+  McpIcon,
+  ModelsIcon,
+  PlusIcon,
+  ReasoningIcon,
+  RefreshIcon,
+  SearchIcon,
+  SlidersIcon,
+  SparkleIcon,
+  TrajectoryIcon,
+  TrashIcon,
+  type AqIconComponent,
+} from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { providers as providersApi } from "@/lib/aqvenor/backend";
@@ -37,11 +38,11 @@ import {
   StatusDot,
 } from "@/components/aqvenor/ui";
 
-const PROVIDER_ICONS: Record<string, LucideIcon> = {
-  openrouter: Route, nvidia: Cpu, openai: Sparkles, anthropic: Blocks,
-  groq: Zap, xai: Orbit, mistral: Wind, deepseek: Waves,
+const PROVIDER_ICONS: Record<string, AqIconComponent> = {
+  openrouter: GraphIcon, nvidia: ModelsIcon, openai: SparkleIcon, anthropic: AgentIcon,
+  groq: TrajectoryIcon, xai: GlobeIcon, mistral: McpIcon, deepseek: ReasoningIcon,
 };
-const iconFor = (id: string): LucideIcon => PROVIDER_ICONS[id] ?? Server;
+const iconFor = (id: string): AqIconComponent => PROVIDER_ICONS[id] ?? DatabaseIcon;
 
 function openExternal(url: string) {
   if (window.aqvenor?.openExternal) void window.aqvenor.openExternal(url);
@@ -119,7 +120,8 @@ function KeyField({ provider }: { provider: Provider }) {
     <div className="flex flex-wrap items-center gap-2">
       {hasKey ? (
         <>
-          <span className="rounded-xs border border-line bg-sunken px-2 py-1 font-mono text-[11px] text-fg-2">
+          <span className="inline-flex items-center gap-1.5 rounded-xs border border-line bg-sunken px-2 py-1 font-mono text-[11px] text-fg-2">
+            <KeyIcon size={11} className="text-accent" aria-hidden />
             •••••••• · {t("providers.protected")}
           </span>
           <div className="ml-auto flex items-center gap-1.5">
@@ -133,7 +135,10 @@ function KeyField({ provider }: { provider: Provider }) {
             onKeyDown={(e) => { if (e.key === "Enter" && draft.trim()) runTransition(true); }}
             placeholder={t("providers.key")} disabled={busy} aria-label={`${provider.name} — ${t("providers.key")}`}
             className="aq-focus-ring h-7 min-w-0 flex-1 rounded-sm border border-line bg-sunken px-2.5 font-mono text-[12px] text-fg-1 placeholder:font-sans placeholder:text-fg-3 disabled:opacity-50" />
-          <AqPrimaryButton onClick={() => runTransition(true)} disabled={busy || !draft.trim()}>{t("providers.addKey")}</AqPrimaryButton>
+          <AqPrimaryButton onClick={() => runTransition(true)} disabled={busy || !draft.trim()}>
+            <KeyIcon size={12} aria-hidden />
+            {t("providers.addKey")}
+          </AqPrimaryButton>
         </>
       )}
     </div>
@@ -194,7 +199,7 @@ function ManageRow({ provider }: { provider: Provider }) {
     <div className={`rounded-md border border-line-faint bg-surface-2 transition-opacity ${enabled ? "" : "opacity-55"}`}>
       <div className="flex items-center gap-2.5 px-3 py-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-line bg-sunken text-fg-2">
-          <Icon className="h-4 w-4" aria-hidden />
+          <Icon size={16} aria-hidden />
         </span>
         <button type="button" onClick={() => setExpanded((v) => !v)}
           className="aq-focus-ring flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
@@ -219,11 +224,11 @@ function ManageRow({ provider }: { provider: Provider }) {
         </button>
         <div className="flex shrink-0 items-center gap-1">
           <AqToolButton onClick={doRefresh} disabled={refreshing} title={t("providerStudio.refresh")} aria-label={t("providerStudio.refresh")}>
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} aria-hidden />
+            <RefreshIcon size={14} className={refreshing ? "animate-spin" : undefined} aria-hidden />
           </AqToolButton>
           {canRemove && (
             <AqToolButton onClick={removeCustom} title={t("providerStudio.removeProvider")} aria-label={t("providerStudio.removeProvider")}>
-              <Trash2 className="h-3.5 w-3.5" aria-hidden />
+              <TrashIcon size={14} aria-hidden />
             </AqToolButton>
           )}
           <EnableToggle on={enabled} busy={false} onToggle={toggleEnabled} />
@@ -238,7 +243,7 @@ function ManageRow({ provider }: { provider: Provider }) {
               <button type="button" onClick={() => openExternal(provider.apiKeyUrl!)}
                 className="aq-focus-ring inline-flex items-center gap-1 text-[11px] text-accent hover:underline">
                 {t("providerStudio.getKey")}
-                <ExternalLink className="h-3 w-3" aria-hidden />
+                <LinkIcon size={12} aria-hidden />
               </button>
             )}
           </div>
@@ -255,7 +260,7 @@ function ManageRow({ provider }: { provider: Provider }) {
                       className={`aq-focus-ring flex items-center justify-between gap-2 rounded-sm px-2 py-1 text-left transition-colors ${active ? "bg-accent-soft text-accent" : "text-fg-2 hover:bg-surface-hover"}`}>
                       <span className="truncate font-mono text-[11.5px]">{m.name}</span>
                       {active
-                        ? <span className="flex shrink-0 items-center gap-1 text-[10px]"><Check className="h-3 w-3" aria-hidden />{t("providerStudio.defaultSet")}</span>
+                        ? <span className="flex shrink-0 items-center gap-1 text-[10px]"><CheckIcon size={12} aria-hidden />{t("providerStudio.defaultSet")}</span>
                         : <span className="shrink-0 font-mono text-[10px] text-fg-3">{m.contextK}K</span>}
                     </button>
                   );
@@ -284,13 +289,13 @@ function ManagePanel() {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-3" aria-hidden />
+          <SearchIcon size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-3" aria-hidden />
           <input value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder={t("providerStudio.searchPlaceholder")} aria-label={t("providerStudio.searchPlaceholder")}
             className="aq-focus-ring h-8 w-full rounded-sm border border-line bg-sunken pl-8 pr-2.5 text-[12.5px] text-fg-1 placeholder:text-fg-3" />
         </div>
         <AqPrimaryButton onClick={() => setProviderStudioOpen(true, "connect")}>
-          <Plus className="h-3.5 w-3.5" aria-hidden />
+          <PlusIcon size={14} aria-hidden />
           {t("providerStudio.connectProvider")}
         </AqPrimaryButton>
       </div>
@@ -313,7 +318,7 @@ function PresetCard({ preset, present, busy, onAdd, onManage }: {
   return (
     <div className="flex items-center gap-2.5 rounded-md border border-line-faint bg-surface-2 px-3 py-2.5">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-line bg-sunken text-fg-2">
-        <Icon className="h-4 w-4" aria-hidden />
+        <Icon size={16} aria-hidden />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
@@ -323,10 +328,10 @@ function PresetCard({ preset, present, busy, onAdd, onManage }: {
         <span className="truncate font-mono text-[10.5px] text-fg-3">{preset.baseUrl}</span>
       </div>
       {present ? (
-        <AqGhostButton onClick={onManage}><Check className="h-3.5 w-3.5" aria-hidden />{t("providerStudio.alreadyAdded")}</AqGhostButton>
+        <AqGhostButton onClick={onManage}><CheckIcon size={14} aria-hidden />{t("providerStudio.alreadyAdded")}</AqGhostButton>
       ) : (
         <AqPrimaryButton onClick={onAdd} disabled={busy}>
-          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}
+          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <PlusIcon size={14} aria-hidden />}
           {t("providerStudio.add")}
         </AqPrimaryButton>
       )}
@@ -407,7 +412,7 @@ function ConnectPanel() {
           </div>
           <AqPrimaryButton className="w-fit" disabled={!name.trim() || !baseUrl.trim() || busyKey === "__manual__"}
             onClick={() => { const n = name.trim(); const b = baseUrl.trim(); if (n && b) void addProvider("__manual__", n, b).then(() => { setName(""); setBaseUrl(""); }); }}>
-            {busyKey === "__manual__" ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}
+            {busyKey === "__manual__" ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <PlusIcon size={14} aria-hidden />}
             {t("providerStudio.add")}
           </AqPrimaryButton>
         </div>
@@ -434,7 +439,7 @@ export function ProviderStudioLauncher() {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-md border border-line-faint bg-surface-2 px-4 py-3">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-sunken text-accent">
-        <Blocks className="h-[18px] w-[18px]" aria-hidden />
+        <ModelsIcon size={18} aria-hidden />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-2 text-[13px] font-medium text-fg-1">
@@ -447,10 +452,10 @@ export function ProviderStudioLauncher() {
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         <AqGhostButton onClick={() => setProviderStudioOpen(true, "connect")}>
-          <Plus className="h-3.5 w-3.5" aria-hidden />{t("providerStudio.connectProvider")}
+          <PlusIcon size={14} aria-hidden />{t("providerStudio.connectProvider")}
         </AqGhostButton>
         <AqPrimaryButton onClick={() => setProviderStudioOpen(true, "manage")}>
-          <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />{t("providerStudio.tab.manage")}
+          <SlidersIcon size={14} aria-hidden />{t("providerStudio.tab.manage")}
         </AqPrimaryButton>
       </div>
     </div>
@@ -481,7 +486,7 @@ export function ProviderStudio() {
       <div className="relative flex max-h-[88vh] w-full max-w-[720px] animate-rise flex-col overflow-hidden rounded-xl border border-line bg-surface-1 shadow-overlay">
         <div className="flex items-center gap-3 border-b border-line px-5 py-3.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface-2 text-accent">
-            <Blocks className="h-4 w-4" aria-hidden />
+            <ModelsIcon size={16} aria-hidden />
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-[14px] font-semibold text-fg-1">{t("providerStudio.title")}</span>
@@ -489,15 +494,15 @@ export function ProviderStudio() {
           </div>
           <div className="flex items-center gap-1 rounded-md border border-line-faint bg-surface-2 p-0.5">
             <AqGhostButton active={tab !== "connect"} onClick={() => setProviderStudioOpen(true, "manage")}>
-              <Server className="h-3.5 w-3.5" aria-hidden />{t("providerStudio.tab.manage")}
+              <DatabaseIcon size={14} aria-hidden />{t("providerStudio.tab.manage")}
             </AqGhostButton>
             <AqGhostButton active={tab === "connect"} onClick={() => setProviderStudioOpen(true, "connect")}>
-              <Plus className="h-3.5 w-3.5" aria-hidden />{t("providerStudio.tab.connect")}
+              <PlusIcon size={14} aria-hidden />{t("providerStudio.tab.connect")}
             </AqGhostButton>
           </div>
           <button type="button" onClick={() => setProviderStudioOpen(false)} aria-label={t("common.close")}
             className="aq-focus-ring flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-fg-3 hover:bg-surface-hover hover:text-fg-1">
-            <X className="h-4 w-4" aria-hidden />
+            <CloseIcon size={15} aria-hidden />
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">

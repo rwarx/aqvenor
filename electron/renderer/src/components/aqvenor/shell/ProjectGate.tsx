@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderOpen } from "lucide-react";
+import { FolderOpenIcon } from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { isServerMode, openWorkspaceDialog } from "@/lib/aqvenor/sync";
@@ -30,7 +30,7 @@ export function ProjectGate() {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-app px-6 text-center">
       <span className="flex h-14 w-14 animate-rise items-center justify-center rounded-2xl border border-line bg-surface-1 text-accent shadow-subtle">
-        <FolderOpen size={26} />
+        <FolderOpenIcon size={26} />
       </span>
       <div className="animate-rise">
         <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-fg-1">{t("code.project.required.title")}</h2>
@@ -39,7 +39,7 @@ export function ProjectGate() {
         </p>
       </div>
       <AqPrimaryButton onClick={openProject} className="mt-1 h-8 animate-rise px-4">
-        <FolderOpen size={13} />
+        <FolderOpenIcon size={13} />
         {t("sidebar.openFolder")}
       </AqPrimaryButton>
     </div>

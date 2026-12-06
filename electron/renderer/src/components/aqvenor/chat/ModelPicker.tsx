@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Eye, Image as ImageIcon, RefreshCw, Search, SlidersHorizontal, Wrench } from "lucide-react";
+import {
+  CheckIcon,
+  EyeIcon,
+  ImageAssetIcon,
+  RefreshIcon,
+  SearchIcon,
+  SlidersIcon,
+  ToolsIcon,
+} from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import type { ModelInfo } from "@/lib/aqvenor/types";
@@ -56,7 +64,7 @@ export function ModelPicker({ sessionId, onClose }: { sessionId?: string; onClos
     <div className="w-[420px] max-w-[calc(100vw-24px)] overflow-hidden rounded-lg border border-line bg-surface-3 shadow-overlay">
       <div className="border-b border-line-faint p-2">
         <div className="flex h-8 items-center gap-2 rounded-sm border border-line bg-sunken px-2.5 focus-within:border-line-strong">
-          <Search size={12} className="shrink-0 text-fg-3" />
+          <SearchIcon size={12} className="shrink-0 text-fg-3" />
           <input
             autoFocus
             value={query}
@@ -65,7 +73,7 @@ export function ModelPicker({ sessionId, onClose }: { sessionId?: string; onClos
             className="w-full bg-transparent text-[12.5px] text-fg-1 outline-none placeholder:text-fg-3"
             aria-label={t("picker.filterPlaceholder")}
           />
-          <RefreshCw size={11} className="shrink-0 text-fg-3" aria-hidden />
+          <RefreshIcon size={11} className="shrink-0 text-fg-3" aria-hidden />
         </div>
       </div>
       <div className="max-h-[340px] overflow-y-auto p-1.5">
@@ -101,7 +109,7 @@ export function ModelPicker({ sessionId, onClose }: { sessionId?: string; onClos
                   }`}
                 >
                   {selected ? (
-                    <Check size={13} className="shrink-0 text-accent" />
+                    <CheckIcon size={13} className="shrink-0 text-accent" />
                   ) : (
                     <span className="h-[13px] w-[13px] shrink-0" aria-hidden />
                   )}
@@ -120,17 +128,17 @@ export function ModelPicker({ sessionId, onClose }: { sessionId?: string; onClos
                     <AqBadge>{m.contextK >= 1000 ? `${Math.round(m.contextK / 1000)}M` : `${m.contextK}K`}</AqBadge>
                     {m.imageGen && (
                       <span title={t("cap.generation")} className="text-accent">
-                        <ImageIcon size={10} />
+                        <ImageAssetIcon size={10} />
                       </span>
                     )}
                     {m.vision && (
                       <span title={t("picker.vision")} className="text-fg-3">
-                        <Eye size={10} />
+                        <EyeIcon size={10} />
                       </span>
                     )}
                     {m.tools && (
                       <span title={t("picker.tools")} className="text-fg-3">
-                        <Wrench size={10} />
+                        <ToolsIcon size={10} />
                       </span>
                     )}
                     {m.pricePrompt !== undefined && (
@@ -152,7 +160,7 @@ export function ModelPicker({ sessionId, onClose }: { sessionId?: string; onClos
           }}
           className="aq-focus-ring flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-[12px] text-fg-2 transition-colors hover:bg-surface-hover hover:text-fg-1"
         >
-          <SlidersHorizontal size={13} className="shrink-0 text-fg-3" aria-hidden />
+          <SlidersIcon size={13} className="shrink-0 text-fg-3" aria-hidden />
           <span className="flex-1">{t("picker.manageProviders")}</span>
         </button>
       </div>

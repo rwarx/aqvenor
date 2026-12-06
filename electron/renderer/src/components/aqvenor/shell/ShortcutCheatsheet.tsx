@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Keyboard, X } from "lucide-react";
+import { CloseIcon, CommandIcon } from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { Keycap, AqToolButton } from "@/components/aqvenor/ui";
@@ -98,14 +98,14 @@ export function ShortcutCheatsheet({ onClose }: { onClose: () => void }) {
         {/* header */}
         <div className="flex shrink-0 items-center gap-3 border-b border-line-faint px-5 py-3.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface-2">
-            <Keyboard size={15} className="text-accent" />
+            <CommandIcon size={15} className="text-accent" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[14px] font-semibold text-fg-1">{t("cheatsheet.title")}</div>
             <div className="text-[11px] text-fg-3">{t("cheatsheet.subtitle")}</div>
           </div>
           <AqToolButton onClick={onClose} aria-label={t("common.close")} title={t("common.close")}>
-            <X size={14} />
+            <CloseIcon size={14} />
           </AqToolButton>
         </div>
 

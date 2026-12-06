@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileArchive, FileDown } from "lucide-react";
+import { ArchiveIcon, ImportIcon } from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { BundleError, importBundleFile } from "@/lib/aqvenor/import";
@@ -125,7 +125,7 @@ export function BundleImport() {
               {busy ? (
                 <span className="h-5 w-5 animate-spin-slow rounded-full border-2 border-accent-border border-t-accent" />
               ) : (
-                <FileArchive size={22} className="text-accent" />
+                <ArchiveIcon size={22} className="text-accent" />
               )}
             </div>
             <div className="text-[15px] font-semibold text-fg-1">
@@ -137,7 +137,7 @@ export function BundleImport() {
               {busy ? t("import.busyHint") : t("import.dropHint")}
             </p>
             <div className="flex items-center gap-1.5 text-[10px] text-fg-3">
-              <FileDown size={10} />
+              <ImportIcon size={10} />
               <span className="font-mono">{t("import.formatTag")}</span>
             </div>
           </div>

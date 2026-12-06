@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { DiffIcon } from "@/components/aqvenor/icons";
 import type { DiffLine } from "@/lib/aqvenor/types";
 import { useT } from "@/lib/aqvenor/useT";
 
@@ -22,6 +23,7 @@ export function DiffView({
   return (
     <div className="overflow-hidden rounded-md border border-line-faint bg-sunken">
       <div className="flex items-center gap-2 border-b border-line-faint px-2.5 py-1.5">
+        <DiffIcon size={12} className="shrink-0 text-fg-3" aria-hidden />
         <span className="font-mono text-[10.5px] text-fg-3">
           {t("diff.unified")}
         </span>

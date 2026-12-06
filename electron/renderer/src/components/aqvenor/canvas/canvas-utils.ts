@@ -10,26 +10,25 @@
 import type { CanvasNode, EdgeKind, NodeKind } from "@/lib/aqvenor/types";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import {
-  ArrowLeftRight,
-  Bot,
-  CircleDot,
-  Cog,
-  CornerDownRight,
-  Database,
-  FileText,
-  FlaskConical,
-  Folder,
-  Globe,
-  Hammer,
-  Link2,
-  ListChecks,
-  Monitor,
-  Package,
-  Sparkles,
-  StickyNote,
-  Zap,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+  AgentIcon,
+  ArchiveIcon,
+  DatabaseIcon,
+  EyeIcon,
+  FileIcon,
+  FolderIcon,
+  ForkIcon,
+  GlobeIcon,
+  LinkIcon,
+  ModelsIcon,
+  NoteIcon,
+  SettingsIcon,
+  ShieldIcon,
+  SparkleIcon,
+  TasksIcon,
+  ToolsIcon,
+  TrajectoryIcon,
+  type AqIconComponent,
+} from "@/components/aqvenor/icons";
 
 /* ---------- constants ---------- */
 
@@ -61,31 +60,31 @@ export const KIND_ORDER: NodeKind[] = [
 
 /* ---------- kinds ---------- */
 
-export const KIND_ICONS: Record<NodeKind, LucideIcon> = {
-  file: FileText,
-  folder: Folder,
-  module: Package,
-  service: Cog,
-  interface: ArrowLeftRight,
-  data: Database,
-  view: Monitor,
-  test: FlaskConical,
-  plan: ListChecks,
-  task: CircleDot,
-  agent: Bot,
-  model: Sparkles,
-  external: Globe,
-  note: StickyNote,
+export const KIND_ICONS: Record<NodeKind, AqIconComponent> = {
+  file: FileIcon,
+  folder: FolderIcon,
+  module: ArchiveIcon,
+  service: SettingsIcon,
+  interface: LinkIcon,
+  data: DatabaseIcon,
+  view: EyeIcon,
+  test: ShieldIcon,
+  plan: SparkleIcon,
+  task: TasksIcon,
+  agent: AgentIcon,
+  model: ModelsIcon,
+  external: GlobeIcon,
+  note: NoteIcon,
 };
 
 /** Icons for the edge kinds (connection picker + inspector). */
-export const EDGE_KIND_ICONS: Record<EdgeKind, LucideIcon> = {
-  relates: Link2,
-  depends: CornerDownRight,
-  calls: Zap,
-  implements: Hammer,
-  contains: Folder,
-  plans: ListChecks,
+export const EDGE_KIND_ICONS: Record<EdgeKind, AqIconComponent> = {
+  relates: LinkIcon,
+  depends: ForkIcon,
+  calls: TrajectoryIcon,
+  implements: ToolsIcon,
+  contains: FolderIcon,
+  plans: TasksIcon,
 };
 
 /** Node-kind accent color as a CSS var reference (theme-aware). */

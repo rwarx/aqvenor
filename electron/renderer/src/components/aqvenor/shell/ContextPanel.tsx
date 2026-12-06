@@ -2,23 +2,28 @@
 
 import { useMemo, useState } from "react";
 import {
-  ArrowLeftRight,
-  Bot,
-  Compass,
-  Eye,
-  FileText,
-  FolderOpen,
-  Layers,
-  Link2,
-  Lock,
-  PenLine,
-  Pin,
-  Plus,
-  Sparkles,
-  StickyNote,
-  Trash2,
-  X,
-} from "lucide-react";
+  AgentIcon,
+  CloseIcon,
+  CodeIcon,
+  DatabaseIcon,
+  EditIcon,
+  EyeIcon,
+  FileIcon,
+  FolderOpenIcon,
+  GlobeIcon,
+  LinkIcon,
+  LockIcon,
+  ModelsIcon,
+  NoteIcon,
+  PinIcon,
+  PlusIcon,
+  SettingsIcon,
+  ShieldIcon,
+  SparkleIcon,
+  TasksIcon,
+  TrashIcon,
+  UnlockIcon,
+} from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { fmtCompact, fmtInt, fmtUsd } from "@/lib/aqvenor/format";
@@ -28,20 +33,20 @@ import { AqGhostButton, Overline, StatusDot } from "@/components/aqvenor/ui";
 import { cn } from "@/lib/utils";
 
 const KIND_ICON: Record<string, React.ElementType> = {
-  file: FileText,
-  folder: FolderOpen,
-  module: Layers,
-  service: Compass,
-  interface: ArrowLeftRight,
-  data: Bot,
-  view: Eye,
-  test: Bot,
-  plan: Pin,
-  task: Pin,
-  agent: Bot,
-  model: Sparkles,
-  external: Compass,
-  note: FileText,
+  file: FileIcon,
+  folder: FolderOpenIcon,
+  module: CodeIcon,
+  service: SettingsIcon,
+  interface: LinkIcon,
+  data: DatabaseIcon,
+  view: EyeIcon,
+  test: ShieldIcon,
+  plan: SparkleIcon,
+  task: TasksIcon,
+  agent: AgentIcon,
+  model: ModelsIcon,
+  external: GlobeIcon,
+  note: NoteIcon,
 };
 
 export function ContextPanel() {
@@ -109,7 +114,7 @@ export function ContextPanel() {
     <aside className="flex h-full w-full flex-col overflow-y-auto bg-surface-1" aria-label={t("context.title")}>
       {/* header */}
       <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line-faint bg-surface-2 px-3 py-2">
-        <Sparkles size={13} className="text-accent" />
+        <SparkleIcon size={13} className="text-accent" />
         <span className="text-[12.5px] font-semibold text-fg-1">{t("context.title")}</span>
         <span className="ml-auto font-mono text-[10px] text-fg-3">
           {t.p("files.count", contextFiles.length)}
@@ -139,7 +144,7 @@ export function ContextPanel() {
             <Overline className="mb-1.5">{t("edge.inspector.title")}</Overline>
             <div className="rounded-md border border-line-faint bg-surface-2 p-3">
               <div className="flex items-center gap-1.5">
-                <Link2 size={13} className="shrink-0 text-accent" aria-hidden />
+                <LinkIcon size={13} className="shrink-0 text-accent" aria-hidden />
                 <button
                   type="button"
                   onClick={() => selectNode(edgeFrom.id)}
@@ -170,11 +175,11 @@ export function ContextPanel() {
                   className="aq-focus-ring group/en mt-2.5 flex w-full items-start gap-1.5 rounded-sm border border-warning/30 bg-warning-soft/40 p-2 text-left transition-colors duration-100 hover:border-warning/60"
                   title={t("canvas.edgenote.editorTitle")}
                 >
-                  <StickyNote size={11} className="mt-0.5 shrink-0 text-warning" aria-hidden />
+                  <NoteIcon size={11} className="mt-0.5 shrink-0 text-warning" aria-hidden />
                   <span className="min-w-0 flex-1 text-[11.5px] leading-snug text-fg-2">
                     {selectedEdge.note}
                   </span>
-                  <PenLine
+                  <EditIcon
                     size={11}
                     className="mt-0.5 shrink-0 text-fg-3 transition-colors group-hover/en:text-warning"
                     aria-hidden
@@ -189,7 +194,7 @@ export function ContextPanel() {
                   }}
                   className="aq-focus-ring mt-2.5 flex h-7 w-full items-center justify-center gap-1.5 rounded-sm border border-dashed border-line text-[11.5px] font-medium text-fg-3 transition-colors duration-100 hover:border-warning/50 hover:text-warning"
                 >
-                  <StickyNote size={11} aria-hidden />
+                  <NoteIcon size={11} aria-hidden />
                   {t("canvas.edgemenu.note.add")}
                 </button>
               )}
@@ -240,7 +245,7 @@ export function ContextPanel() {
                 }}
                 className="aq-focus-ring mt-3 flex h-7 w-full items-center justify-center gap-1.5 rounded-sm border border-line bg-surface-1 text-[12px] font-medium text-fg-2 transition-colors hover:border-error/50 hover:bg-error-soft hover:text-error"
               >
-                <Trash2 size={11} />
+                <TrashIcon size={11} />
                 {t("edge.inspector.delete")}
               </button>
             </div>
@@ -270,14 +275,14 @@ export function ContextPanel() {
                   }}
                   className="mt-2.5 flex h-7 w-full items-center justify-center gap-1.5 rounded-sm border border-line bg-surface-1 text-[12px] font-medium text-fg-2 transition-colors hover:border-line-strong hover:text-fg-1"
                 >
-                  <FileText size={11} />
+                  <FileIcon size={11} />
                   {t("context.openInCode")}
                 </button>
               )}
               {node.note ? (
                 <div className="mt-2.5 rounded-sm border border-line-faint bg-sunken p-2">
                   <div className="flex items-center gap-1.5">
-                    <StickyNote size={10} className="shrink-0 text-accent" aria-hidden />
+                    <NoteIcon size={10} className="shrink-0 text-accent" aria-hidden />
                     <span className="aq-overline">{t("canvas.note.label")}</span>
                   </div>
                   <p className="mt-1 line-clamp-4 whitespace-pre-wrap text-[11px] leading-relaxed text-fg-2">
@@ -299,7 +304,7 @@ export function ContextPanel() {
                 }}
                 className="aq-focus-ring mt-2 flex h-7 w-full items-center justify-center gap-1.5 rounded-sm border border-line bg-surface-1 text-[12px] font-medium text-fg-2 transition-colors hover:border-accent-border hover:text-accent"
               >
-                <PenLine size={11} />
+                <EditIcon size={11} />
                 {node.note ? t("canvas.note.edit") : t("canvas.note.label")}
               </button>
               {relations.length > 0 && (
@@ -330,7 +335,7 @@ export function ContextPanel() {
             <Overline className="mb-1.5">{t("context.workspace")}</Overline>
             <div className="rounded-md border border-line-faint bg-surface-2 p-3">
               <div className="flex items-center gap-2">
-                <FolderOpen size={13} className="shrink-0 text-fg-3" />
+                <FolderOpenIcon size={13} className="shrink-0 text-fg-3" />
                 <span className="truncate text-[12.5px] font-medium text-fg-1">
                   {workspaceRoot
                     ? (workspaceRoot.split(/[/\\]/).filter(Boolean).pop() ?? workspaceRoot)
@@ -401,7 +406,7 @@ export function ContextPanel() {
               className="flex h-5 w-5 items-center justify-center rounded-xs text-fg-3 transition-colors hover:bg-surface-hover hover:text-fg-1"
               aria-label={t("context.addFiles")}
             >
-              {adding ? <X size={11} /> : <Plus size={11} />}
+              {adding ? <CloseIcon size={11} /> : <PlusIcon size={11} />}
             </button>
           </Overline>
 
@@ -419,7 +424,7 @@ export function ContextPanel() {
                     }}
                     className="flex w-full items-center gap-1.5 rounded-xs px-1.5 py-1 text-left transition-colors hover:bg-surface-hover"
                   >
-                    <FileText size={10} className="shrink-0 text-fg-3" />
+                    <FileIcon size={10} className="shrink-0 text-fg-3" />
                     <span className="truncate font-mono text-[10.5px] text-fg-2">
                       {f.path.split("/").slice(-2).join("/")}
                     </span>
@@ -435,7 +440,7 @@ export function ContextPanel() {
               return (
                 <div key={reason}>
                   <p className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-fg-3/70">
-                    {reason === "pinned" ? <Pin size={9} /> : <Sparkles size={9} />}
+                    {reason === "pinned" ? <PinIcon size={9} /> : <SparkleIcon size={9} />}
                     {t(reason === "pinned" ? "context.pinned" : "context.relevant")}
                   </p>
                   <div className="flex flex-col gap-0.5">
@@ -444,7 +449,7 @@ export function ContextPanel() {
                         key={c.path}
                         className="group flex items-center gap-1.5 rounded-xs px-1.5 py-1 transition-colors hover:bg-surface-hover"
                       >
-                        <FileText size={10} className="shrink-0 text-fg-3" />
+                        <FileIcon size={10} className="shrink-0 text-fg-3" />
                         <button
                           type="button"
                           onClick={() => {
@@ -467,7 +472,7 @@ export function ContextPanel() {
                             aria-label={c.reason === "pinned" ? t("context.unpin") : t("context.pin")}
                             title={c.reason === "pinned" ? t("context.unpin") : t("context.pin")}
                           >
-                            <Lock size={9} />
+                            {c.reason === "pinned" ? <LockIcon size={9} /> : <UnlockIcon size={9} />}
                           </button>
                           <button
                             type="button"
@@ -476,7 +481,7 @@ export function ContextPanel() {
                             aria-label={t("context.remove")}
                             title={t("context.remove")}
                           >
-                            <X size={9} />
+                            <CloseIcon size={9} />
                           </button>
                         </span>
                       </div>

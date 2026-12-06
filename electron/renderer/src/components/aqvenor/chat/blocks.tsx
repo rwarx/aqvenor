@@ -6,17 +6,16 @@ import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { openDelegatedConversation } from "@/lib/aqvenor/sync";
 import { isDelegatedConversationId } from "@/lib/aqvenor/delegation";
+import { ChevronRight, Circle, Loader2 } from "lucide-react";
 import {
-  Bookmark,
-  Bot,
-  Check,
-  ChevronRight,
-  Circle,
-  ListChecks,
-  Loader2,
-  Target,
-  XCircle,
-} from "lucide-react";
+  AgentIcon,
+  CheckIcon,
+  CheckpointIcon,
+  ErrorIcon,
+  SuccessIcon,
+  TargetIcon,
+  TasksIcon,
+} from "@/components/aqvenor/icons";
 import { Overline } from "@/components/aqvenor/ui";
 import { fmtCompact } from "@/lib/aqvenor/format";
 
@@ -25,7 +24,7 @@ function PlanCard({ block }: { block: Extract<MessageBlock, { type: "plan" }> })
   return (
     <div className="my-2 overflow-hidden rounded-md border border-line-faint bg-surface-1">
       <div className="flex items-center gap-2 border-b border-line-faint bg-surface-2/60 px-3 py-2">
-        <ListChecks size={13} className="text-accent" />
+        <TasksIcon size={13} className="text-accent" />
         <Overline className="!text-fg-2">{t("plan.title")}</Overline>
         <span className="ml-auto font-mono text-[10px] text-fg-3">
           {block.steps.filter((s) => s.status === "done").length}/{block.steps.length}
@@ -38,11 +37,11 @@ function PlanCard({ block }: { block: Extract<MessageBlock, { type: "plan" }> })
               {i + 1}
             </span>
             {step.status === "done" ? (
-              <Check size={12} className="mt-[3px] shrink-0 text-success" />
+              <SuccessIcon size={12} className="mt-[3px] shrink-0" />
             ) : step.status === "running" ? (
               <Loader2 size={12} className="mt-[3px] shrink-0 animate-spin-slow text-warning" />
             ) : step.status === "failed" ? (
-              <XCircle size={12} className="mt-[3px] shrink-0 text-error" />
+              <ErrorIcon size={12} className="mt-[3px] shrink-0" />
             ) : (
               <Circle size={12} className="mt-[3px] shrink-0 text-fg-3/60" />
             )}
@@ -66,7 +65,7 @@ function ContractCard({ block }: { block: Extract<MessageBlock, { type: "contrac
   return (
     <div className="my-2 overflow-hidden rounded-md border border-line-faint bg-surface-1">
       <div className="flex items-center gap-2 border-b border-line-faint bg-surface-2/60 px-3 py-2">
-        <Target size={13} className="text-accent" />
+        <TargetIcon size={13} className="text-accent" />
         <Overline className="!text-fg-2">{block.title || t("contract.title")}</Overline>
         <span className="ml-auto font-mono text-[10px] text-fg-3">
           {done}/{block.items.length}
@@ -88,7 +87,7 @@ function ContractCard({ block }: { block: Extract<MessageBlock, { type: "contrac
                 }`}
                 aria-hidden
               >
-                <Check size={9} strokeWidth={3} />
+                {item.done && <CheckIcon size={9} />}
               </span>
               <span className={`text-[12.5px] ${item.done ? "text-fg-2" : "text-fg-1"}`}>
                 {item.text}
@@ -105,7 +104,7 @@ function AgentStatus({ status }: { status: SubAgent["status"] }) {
   const t = useT();
   const label = status === "running" ? t("agents.running") : status === "done" ? t("tasks.status.done") : status === "stopped" ? t("tasks.status.stopped") : status === "failed" ? t("agents.failed") : t("agents.pending");
   return <span className={`inline-flex items-center gap-1 font-mono text-[10px] ${status === "running" || status === "stopped" ? "text-warning" : status === "failed" ? "text-error" : status === "done" ? "text-success" : "text-fg-3"}`}>
-    {status === "running" ? <Loader2 size={11} className="shrink-0 animate-spin-slow" aria-hidden /> : status === "done" ? <Check size={11} aria-hidden /> : status === "failed" || status === "stopped" ? <XCircle size={11} aria-hidden /> : <Circle size={11} aria-hidden />}
+    {status === "running" ? <Loader2 size={11} className="shrink-0 animate-spin-slow" aria-hidden /> : status === "done" ? <SuccessIcon size={11} aria-hidden /> : status === "failed" || status === "stopped" ? <ErrorIcon size={11} aria-hidden /> : <Circle size={11} aria-hidden />}
     {label}
   </span>;
 }
@@ -142,7 +141,7 @@ function AgentTreeCard({ block }: { block: Extract<MessageBlock, { type: "agentt
   return (
     <div className="my-2 overflow-hidden rounded-md border border-line-faint bg-surface-1">
       <div className="flex items-center gap-2 border-b border-line-faint bg-surface-2/60 px-3 py-2">
-        <Bot size={13} className="text-accent" />
+        <AgentIcon size={13} className="text-accent" />
         <Overline className="!text-fg-2">{t("agents.title")}</Overline>
         <span className="ml-auto font-mono text-[10px] text-fg-3">
           {block.agents.filter((a) => a.status === "done").length}/{block.agents.length}
@@ -152,7 +151,7 @@ function AgentTreeCard({ block }: { block: Extract<MessageBlock, { type: "agentt
         {/* main agent */}
         {block.parentStatus && <div className="flex items-center gap-2 py-1">
           <span className="flex h-5 w-5 items-center justify-center rounded-xs bg-accent-soft text-accent">
-            <Bot size={11} />
+            <AgentIcon size={11} />
           </span>
           <span className="text-[12.5px] font-semibold text-fg-1">{t("agents.main")}</span>
           <span className="ml-auto"><AgentStatus status={block.parentStatus} /></span>
@@ -174,7 +173,7 @@ function CheckpointCard({ block }: { block: Extract<MessageBlock, { type: "check
 
   return (
     <div className="my-2 flex items-center gap-2.5 rounded-md border border-line-faint bg-surface-1 px-3 py-2">
-      <Bookmark size={12} className="shrink-0 text-warning" />
+      <CheckpointIcon size={12} className="shrink-0 text-warning" />
       <span className="text-[12px] text-fg-2">{t("checkpoint.created", block.label)}</span>
       <span className="truncate font-mono text-[10.5px] text-fg-3">{block.file}</span>
       {cp && (

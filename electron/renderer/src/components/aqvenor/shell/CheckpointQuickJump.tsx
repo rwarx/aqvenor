@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bookmark, History, Waypoints } from "lucide-react";
+import { CheckpointIcon, GraphIcon, HistoryIcon } from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { cn } from "@/lib/utils";
@@ -59,7 +59,7 @@ export function CheckpointQuickJump({ onClose }: { onClose: () => void }) {
       <div className="absolute inset-0 bg-scrim" onClick={onClose} aria-hidden />
       <div className="absolute left-1/2 top-[12vh] w-[480px] max-w-[calc(100vw-32px)] -translate-x-1/2 animate-settle overflow-hidden rounded-lg border border-line-strong bg-surface-3 shadow-overlay">
         <div className="flex items-center gap-2.5 border-b border-line-faint px-4 py-3">
-          <History size={14} className="shrink-0 text-warning" />
+          <HistoryIcon size={14} className="shrink-0 text-warning" />
           <input
             autoFocus
             value={query}
@@ -101,7 +101,7 @@ export function CheckpointQuickJump({ onClose }: { onClose: () => void }) {
                   i === index ? "bg-warning-soft" : "hover:bg-surface-hover",
                 )}
               >
-                <Bookmark size={13} className={i === index ? "shrink-0 text-warning" : "shrink-0 text-fg-3"} />
+                <CheckpointIcon size={13} className={i === index ? "shrink-0 text-warning" : "shrink-0 text-fg-3"} />
                 <span className="min-w-0 flex-1">
                   <span className={cn("block truncate text-[12.5px]", i === index ? "font-medium text-fg-1" : "text-fg-1")}>
                     {cp.label}
@@ -116,7 +116,7 @@ export function CheckpointQuickJump({ onClose }: { onClose: () => void }) {
                     className="flex shrink-0 items-center gap-1 rounded-xs border border-line-faint bg-sunken px-1.5 py-px font-mono text-[9.5px] text-fg-3"
                     title={t.p("trajectory.checkpointGraph", cp.canvasSnapshot.nodes.length)}
                   >
-                    <Waypoints size={9} aria-hidden />
+                    <GraphIcon size={9} aria-hidden />
                     {cp.canvasSnapshot.nodes.length}
                   </span>
                 )}

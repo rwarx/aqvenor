@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { CheckIcon, CopyIcon } from "@/components/aqvenor/icons";
 import { useT } from "@/lib/aqvenor/useT";
 
 /* ============================================================
@@ -110,7 +110,7 @@ export function CodeBlock({ code, language }: { code: string; language?: string 
           className="flex h-6 w-6 items-center justify-center rounded-xs text-fg-3 transition-colors hover:bg-surface-hover hover:text-fg-1"
           aria-label={t("markdown.copyCode")}
         >
-          {copied ? <Check size={12} className="text-success" /> : <Copy size={12} />}
+          {copied ? <CheckIcon size={12} className="text-success" /> : <CopyIcon size={12} />}
         </button>
       </div>
       <pre className="overflow-x-auto px-3 py-2.5 font-mono text-[12.5px] leading-[1.55] text-fg-1">

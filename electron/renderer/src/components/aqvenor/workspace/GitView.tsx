@@ -1,25 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, ChevronDown, Loader2 } from "lucide-react";
 import {
-  ArrowDown,
-  ArrowDownToLine,
-  ArrowUp,
-  ArrowUpFromLine,
-  Check,
-  ChevronDown,
-  CircleAlert,
-  DownloadCloud,
-  FileDiff,
-  GitBranch,
-  GitCommit as GitCommitIcon,
-  GitFork,
-  History,
-  Loader2,
-  Plus,
-  RefreshCw,
-  Undo2,
-} from "lucide-react";
+  CheckIcon as Check,
+  CommitIcon as GitCommitIcon,
+  DiffIcon as FileDiff,
+  ErrorIcon as CircleAlert,
+  ExportIcon as ArrowUpFromLine,
+  ForkIcon as GitFork,
+  GitIcon as GitBranch,
+  HistoryIcon as History,
+  ImportIcon as ArrowDownToLine,
+  ImportIcon as DownloadCloud,
+  RefreshIcon as RefreshCw,
+  StageIcon as Plus,
+  UnstageIcon as Undo2,
+} from "@/components/aqvenor/icons";
 import {
   git,
   type GitBranchInfo,
@@ -452,7 +449,7 @@ export default function GitView() {
                   });
                 }}
               >
-                <Check size={12} />
+                <GitCommitIcon size={12} />
                 {t("git.commit")}
               </AqPrimaryButton>
             </div>

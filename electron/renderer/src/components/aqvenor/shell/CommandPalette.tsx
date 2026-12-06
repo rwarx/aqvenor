@@ -2,35 +2,36 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Bot,
-  Bookmark,
-  Frame,
-  Command,
-  Download,
-  FileCode2,
-  FileDown,
-  Files,
-  FoldVertical,
-  FolderOpen,
-  GitFork,
-  Keyboard,
-  Languages,
-  LayoutGrid,
-  MessageSquare,
-  Moon,
-  Package,
-  PanelLeft,
-  PanelRight,
-  Play,
-  Plus,
-  Redo2,
-  RefreshCw,
-  Settings,
-  Sun,
-  Undo2,
-  Waypoints,
-  Workflow,
-} from "lucide-react";
+  ArchiveIcon,
+  AutoLayoutIcon,
+  CanvasIcon,
+  ChatIcon,
+  CheckpointIcon,
+  CodeIcon,
+  CommandIcon,
+  ExportIcon,
+  FilesIcon,
+  FolderOpenIcon,
+  ForkIcon,
+  GlobeIcon,
+  GraphIcon,
+  HistoryIcon,
+  ImportIcon,
+  InspectorIcon,
+  ModelsIcon,
+  MoonIcon,
+  PlayIcon,
+  PlusIcon,
+  RedoIcon,
+  RefreshIcon,
+  SettingsIcon,
+  SidebarIcon,
+  SunIcon,
+  TasksIcon,
+  TrajectoryIcon,
+  UndoIcon,
+  WorkflowsIcon,
+} from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { setUiPreferences } from "@/lib/aqvenor/ui-preferences";
 import { useT } from "@/lib/aqvenor/useT";
@@ -105,31 +106,31 @@ export function CommandPalette() {
   const commands: PaletteCommand[] = useMemo(() => {
     const go = (s: Surface) => () => setSurface(s);
     const cmds: PaletteCommand[] = [
-      { id: "new-chat", group: t("sidebar.section.sessions"), label: t("sidebar.newChat"), icon: Plus, shortcut: ["Ctrl", "N"], run: () => newSession() },
+      { id: "new-chat", group: t("sidebar.section.sessions"), label: t("sidebar.newChat"), icon: PlusIcon, shortcut: ["Ctrl", "N"], run: () => newSession() },
       // Scripted theater is an offline-preview affordance only: with a backend
       // the same words go to the real model through the composer instead.
       ...(!isServerMode()
         ? [{
-            id: "demo", group: t("sidebar.section.sessions"), label: t("demo.run"), icon: Play, keywords: t("palette.k.demo"), run: () => {
+            id: "demo", group: t("sidebar.section.sessions"), label: t("demo.run"), icon: PlayIcon, keywords: t("palette.k.demo"), run: () => {
               setRunner({ status: "idle", label: undefined });
               setSurface("chat");
               sendMessageRef.current?.("Users get logged out after about an hour — fix the refresh token renewal");
             },
           }]
         : []),
-      { id: "fork", group: t("sidebar.section.sessions"), label: t("sidebar.fork"), icon: GitFork, keywords: t("palette.k.fork"), run: () => forkSession(currentSessionId) },
-      { id: "import-bundle", group: t("sidebar.section.sessions"), label: t("import.palette"), icon: FileDown, keywords: t("palette.k.importBundle"), run: () => openBundleImport() },
-      { id: "compact", group: t("sidebar.section.sessions"), label: t("context.compact"), icon: FoldVertical, keywords: t("palette.k.compact"), run: () => compactSession() },
-      { id: "export-md", group: t("export.group"), label: t("export.markdown"), icon: Download, run: () => { const s = useAqvenor.getState().sessions.find((x) => x.id === currentSessionId); if (s) exportSessionMarkdown(s); } },
-      { id: "export-json", group: t("export.group"), label: t("export.json"), icon: Download, run: () => { const s = useAqvenor.getState().sessions.find((x) => x.id === currentSessionId); if (s) exportSessionJson(s); } },
-      { id: "export-txt", group: t("export.group"), label: t("export.text"), icon: Download, run: () => { const s = useAqvenor.getState().sessions.find((x) => x.id === currentSessionId); if (s) exportSessionText(s); } },
+      { id: "fork", group: t("sidebar.section.sessions"), label: t("sidebar.fork"), icon: ForkIcon, keywords: t("palette.k.fork"), run: () => forkSession(currentSessionId) },
+      { id: "import-bundle", group: t("sidebar.section.sessions"), label: t("import.palette"), icon: ImportIcon, keywords: t("palette.k.importBundle"), run: () => openBundleImport() },
+      { id: "compact", group: t("sidebar.section.sessions"), label: t("context.compact"), icon: HistoryIcon, keywords: t("palette.k.compact"), run: () => compactSession() },
+      { id: "export-md", group: t("export.group"), label: t("export.markdown"), icon: ExportIcon, run: () => { const s = useAqvenor.getState().sessions.find((x) => x.id === currentSessionId); if (s) exportSessionMarkdown(s); } },
+      { id: "export-json", group: t("export.group"), label: t("export.json"), icon: ExportIcon, run: () => { const s = useAqvenor.getState().sessions.find((x) => x.id === currentSessionId); if (s) exportSessionJson(s); } },
+      { id: "export-txt", group: t("export.group"), label: t("export.text"), icon: ExportIcon, run: () => { const s = useAqvenor.getState().sessions.find((x) => x.id === currentSessionId); if (s) exportSessionText(s); } },
       ...(isServerMode()
         ? [
             {
               id: "open-workspace",
               group: t("sidebar.section.tools"),
               label: t("palette.openWorkspace"),
-              icon: FolderOpen,
+              icon: FolderOpenIcon,
               keywords: t("palette.k.openWorkspace"),
               run: () => {
                 void (async () => {
@@ -149,7 +150,7 @@ export function CommandPalette() {
               id: "reindex",
               group: t("sidebar.section.tools"),
               label: t("palette.reindex"),
-              icon: RefreshCw,
+              icon: RefreshIcon,
               keywords: t("palette.k.reindex"),
               run: () => {
                 void (async () => {
@@ -166,7 +167,7 @@ export function CommandPalette() {
               id: "undo-graph",
               group: t("sidebar.section.tools"),
               label: t("palette.undoGraph"),
-              icon: Undo2,
+              icon: UndoIcon,
               keywords: t("palette.k.undoGraph"),
               run: () => {
                 useAqvenor.getState().undoCanvas();
@@ -176,7 +177,7 @@ export function CommandPalette() {
               id: "redo-graph",
               group: t("sidebar.section.tools"),
               label: t("palette.redoGraph"),
-              icon: Redo2,
+              icon: RedoIcon,
               keywords: t("palette.k.redoGraph"),
               run: () => {
                 useAqvenor.getState().redoCanvas();
@@ -186,7 +187,7 @@ export function CommandPalette() {
               id: "export-server",
               group: t("export.group"),
               label: t("palette.exportServer"),
-              icon: Download,
+              icon: ExportIcon,
               keywords: t("palette.k.exportServer"),
               run: () => {
                 void (async () => {
@@ -207,33 +208,33 @@ export function CommandPalette() {
             },
           ]
         : []),
-      { id: "go-chat", group: t("sidebar.navigate"), label: t("nav.chat"), icon: MessageSquare, run: go("chat") },
-      { id: "go-canvas", group: t("sidebar.navigate"), label: t("nav.canvas"), icon: Frame, shortcut: ["Ctrl", "G"], run: go("canvas") },
-      { id: "go-graph", group: t("sidebar.navigate"), label: t("nav.graph"), icon: Waypoints, run: go("graph") },
-      { id: "go-files", group: t("sidebar.navigate"), label: t("nav.files"), icon: Files, run: go("files") },
-      { id: "go-code", group: t("sidebar.navigate"), label: t("nav.code"), icon: FileCode2, run: go("code") },
-      { id: "go-trajectory", group: t("sidebar.navigate"), label: t("nav.trajectory"), icon: Bot, run: go("trajectory") },
-      { id: "go-providers", group: t("sidebar.navigate"), label: t("nav.models"), icon: Package, run: go("models") },
-      { id: "go-tasks", group: t("sidebar.navigate"), label: t("nav.tasks"), icon: Bot, run: go("tasks") },
+      { id: "go-chat", group: t("sidebar.navigate"), label: t("nav.chat"), icon: ChatIcon, run: go("chat") },
+      { id: "go-canvas", group: t("sidebar.navigate"), label: t("nav.canvas"), icon: CanvasIcon, shortcut: ["Ctrl", "G"], run: go("canvas") },
+      { id: "go-graph", group: t("sidebar.navigate"), label: t("nav.graph"), icon: GraphIcon, run: go("graph") },
+      { id: "go-files", group: t("sidebar.navigate"), label: t("nav.files"), icon: FilesIcon, run: go("files") },
+      { id: "go-code", group: t("sidebar.navigate"), label: t("nav.code"), icon: CodeIcon, run: go("code") },
+      { id: "go-trajectory", group: t("sidebar.navigate"), label: t("nav.trajectory"), icon: TrajectoryIcon, run: go("trajectory") },
+      { id: "go-providers", group: t("sidebar.navigate"), label: t("nav.models"), icon: ModelsIcon, run: go("models") },
+      { id: "go-tasks", group: t("sidebar.navigate"), label: t("nav.tasks"), icon: TasksIcon, run: go("tasks") },
       ...(showCheckpointJump
-        ? [        { id: "checkpoint-jump", group: t("sidebar.navigate"), label: t("shortcuts.checkpointJump"), icon: Bookmark, shortcut: ["Ctrl", "Shift", "K"], keywords: t("palette.k.checkpointJump"), run: () => setCheckpointJumpOpen(true) }]
+        ? [        { id: "checkpoint-jump", group: t("sidebar.navigate"), label: t("shortcuts.checkpointJump"), icon: CheckpointIcon, shortcut: ["Ctrl", "Shift", "K"], keywords: t("palette.k.checkpointJump"), run: () => setCheckpointJumpOpen(true) }]
         : []),
-      { id: "go-workflows", group: t("sidebar.navigate"), label: t("nav.workflows"), icon: Workflow, keywords: t("palette.k.workflows"), run: go("workflows") },
-      { id: "settings", group: t("sidebar.section.tools"), label: t("settings.title"), icon: Settings, shortcut: ["Ctrl", ","], run: go("settings") },
-      { id: "cheatsheet", group: t("sidebar.section.tools"), label: t("cheatsheet.palette"), icon: Keyboard, shortcut: ["?"], keywords: t("palette.k.cheatsheet"), run: () => useAqvenor.getState().setCheatsheetOpen(true) },
-      { id: "project-export", group: t("sidebar.section.tools"), label: t("project.palette"), icon: Package, shortcut: ["Ctrl", "Shift", "D"], keywords: t("palette.k.projectExport"), run: () => useAqvenor.getState().setProjectExportOpen(true) },
-      { id: "toggle-sidebar", group: t("sidebar.section.tools"), label: t("shortcuts.sidebar"), icon: PanelLeft, shortcut: ["Ctrl", "B"], keywords: t("palette.k.toggleSidebar"), run: () => toggleSidebar() },
-      { id: "toggle-inspector", group: t("sidebar.section.tools"), label: t("shortcuts.contextPanel"), icon: PanelRight, shortcut: ["Ctrl", "Alt", "I"], keywords: t("palette.k.toggleInspector"), run: () => toggleContextPanel() },
-      { id: "reset-layout", group: t("sidebar.section.tools"), label: t("dock.reset"), icon: LayoutGrid, keywords: t("palette.k.resetLayout"), run: () => (window as unknown as { __aqDockReset?: () => void }).__aqDockReset?.() },
+      { id: "go-workflows", group: t("sidebar.navigate"), label: t("nav.workflows"), icon: WorkflowsIcon, keywords: t("palette.k.workflows"), run: go("workflows") },
+      { id: "settings", group: t("sidebar.section.tools"), label: t("settings.title"), icon: SettingsIcon, shortcut: ["Ctrl", ","], run: go("settings") },
+      { id: "cheatsheet", group: t("sidebar.section.tools"), label: t("cheatsheet.palette"), icon: CommandIcon, shortcut: ["?"], keywords: t("palette.k.cheatsheet"), run: () => useAqvenor.getState().setCheatsheetOpen(true) },
+      { id: "project-export", group: t("sidebar.section.tools"), label: t("project.palette"), icon: ArchiveIcon, shortcut: ["Ctrl", "Shift", "D"], keywords: t("palette.k.projectExport"), run: () => useAqvenor.getState().setProjectExportOpen(true) },
+      { id: "toggle-sidebar", group: t("sidebar.section.tools"), label: t("shortcuts.sidebar"), icon: SidebarIcon, shortcut: ["Ctrl", "B"], keywords: t("palette.k.toggleSidebar"), run: () => toggleSidebar() },
+      { id: "toggle-inspector", group: t("sidebar.section.tools"), label: t("shortcuts.contextPanel"), icon: InspectorIcon, shortcut: ["Ctrl", "Alt", "I"], keywords: t("palette.k.toggleInspector"), run: () => toggleContextPanel() },
+      { id: "reset-layout", group: t("sidebar.section.tools"), label: t("dock.reset"), icon: AutoLayoutIcon, keywords: t("palette.k.resetLayout"), run: () => (window as unknown as { __aqDockReset?: () => void }).__aqDockReset?.() },
       {
         id: "toggle-theme",
         group: t("sidebar.section.tools"),
         label: ui.theme === "dark" ? t("theme.light") : t("theme.dark"),
-        icon: ui.theme === "dark" ? Sun : Moon,
+        icon: ui.theme === "dark" ? SunIcon : MoonIcon,
         keywords: t("palette.k.toggleTheme"),
         run: () => void setUiPreferences({ theme: ui.theme === "dark" ? "light" : "dark" }),
       },
-      { id: "toggle-locale", group: t("sidebar.section.tools"), label: `${t("language")} · ${ui.locale.toUpperCase()} → ${ui.locale === "en" ? "RU" : ui.locale === "ru" ? "DE" : "EN"}`, icon: Languages, keywords: t("palette.k.toggleLocale"), run: () => {
+      { id: "toggle-locale", group: t("sidebar.section.tools"), label: `${t("language")} · ${ui.locale.toUpperCase()} → ${ui.locale === "en" ? "RU" : ui.locale === "ru" ? "DE" : "EN"}`, icon: GlobeIcon, keywords: t("palette.k.toggleLocale"), run: () => {
         const next = ui.locale === "en" ? "ru" : ui.locale === "ru" ? "de" : "en";
         void setUiPreferences({ locale: next });
         pushToast(t("language"), next.toUpperCase());
@@ -293,7 +294,7 @@ export function CommandPalette() {
       <div className="absolute inset-0 bg-scrim" onClick={() => setPaletteOpen(false)} aria-hidden />
       <div className="absolute left-1/2 top-[10vh] w-[620px] max-w-[calc(100vw-32px)] -translate-x-1/2 animate-settle overflow-hidden rounded-lg border border-line-strong bg-surface-3 shadow-overlay">
         <div className="flex items-center gap-2.5 border-b border-line-faint px-4 py-3">
-          <Command size={14} className="shrink-0 text-fg-3" />
+          <CommandIcon size={14} className="shrink-0 text-fg-3" />
           <input
             autoFocus
             value={query}

@@ -32,7 +32,15 @@ import { go } from "@codemirror/legacy-modes/mode/go";
 import { yaml } from "@codemirror/legacy-modes/mode/yaml";
 import { toml } from "@codemirror/legacy-modes/mode/toml";
 import { shell } from "@codemirror/legacy-modes/mode/shell";
-import { Ban, Check, CheckCheck, CornerDownLeft, Loader2, RotateCcw, Sparkles, X } from "lucide-react";
+import { CornerDownLeft, Loader2 } from "lucide-react";
+import {
+  CheckIcon as Check,
+  CheckIcon as CheckCheck,
+  CloseIcon as X,
+  ShieldIcon as Ban,
+  SparkleIcon as Sparkles,
+  UndoIcon as RotateCcw,
+} from "@/components/aqvenor/icons";
 import { cn } from "@/lib/utils";
 import { ai } from "@/lib/aqvenor/backend";
 import { isServerMode, splitCompositeModel } from "@/lib/aqvenor/sync";

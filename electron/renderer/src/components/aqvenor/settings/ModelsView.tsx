@@ -1,7 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Eye, Image as ImageIcon, MessageSquareText, Search, Wrench } from "lucide-react";
+import {
+  ChatIcon as MessageSquareText,
+  CheckIcon as Check,
+  EyeIcon as Eye,
+  ImageAssetIcon as ImageIcon,
+  SearchIcon as Search,
+  ToolsIcon as Wrench,
+} from "@/components/aqvenor/icons";
 import { cn } from "@/lib/utils";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";

@@ -1,7 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bookmark, Check, ChevronRight, Circle, CircleAlert, FileCode, FileStack, FileText, History, Loader2, RotateCw, Sparkles, X } from "lucide-react";
+import { ChevronRight, Circle, Loader2 } from "lucide-react";
+import {
+  BookmarkIcon as Bookmark,
+  CheckIcon as Check,
+  CloseIcon as X,
+  CodeIcon as FileCode,
+  ErrorIcon as CircleAlert,
+  FileIcon as FileText,
+  FilesIcon as FileStack,
+  HistoryIcon as History,
+  RefreshIcon as RotateCw,
+  SparkleIcon as Sparkles,
+} from "@/components/aqvenor/icons";
 import { useAqvenor, type SaveStatus } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { computeUnifiedDiff, diffStats } from "@/lib/aqvenor/diff";

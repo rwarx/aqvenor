@@ -6,12 +6,10 @@ import {
   ArrowRight,
   Copy,
   Minus,
-  PanelRightClose,
-  PanelRightOpen,
-  Search,
   Square,
   X,
 } from "lucide-react";
+import { InspectorIcon, SearchIcon } from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { AqToolButton } from "@/components/aqvenor/ui";
@@ -112,7 +110,7 @@ export function TitleBar() {
           onClick={togglePalette}
           className="aq-focus-ring group hidden h-[26px] w-[200px] items-center gap-2 rounded-sm border border-line bg-sunken px-2.5 text-fg-3 transition-all duration-150 hover:border-line-strong hover:text-fg-2 active:scale-[0.995] sm:flex lg:w-[240px] xl:w-[280px]"
         >
-          <Search size={12} className="shrink-0 transition-colors group-hover:text-fg-2" />
+          <SearchIcon size={12} className="shrink-0 transition-colors group-hover:text-fg-2" />
           <span className="ml-auto flex items-center gap-0.5 opacity-70 transition-opacity duration-150 group-hover:opacity-100">
             <span className="aq-keycap">Ctrl</span>
             <span className="aq-keycap">Shift</span>
@@ -120,7 +118,7 @@ export function TitleBar() {
           </span>
         </button>
         <AqToolButton onClick={togglePalette} aria-label={t("shortcuts.commandPalette")} className="sm:hidden">
-          <Search size={14} />
+          <SearchIcon size={14} />
         </AqToolButton>
       </div>
 
@@ -128,7 +126,7 @@ export function TitleBar() {
           corner holds only the context panel toggle and the window controls. */}
       <div className="flex min-w-0 items-center gap-1 justify-self-end">
         <AqToolButton onClick={toggleContextPanel} active={ui.contextPanelOpen} aria-label={t("main.inspector")}>
-          {surface === "canvas" || surface === "graph" ? <PanelRightOpen size={14} /> : <PanelRightClose size={14} />}
+          <InspectorIcon size={14} className={surface === "canvas" || surface === "graph" ? "text-fg-1" : undefined} />
         </AqToolButton>
         <WindowControls />
       </div>

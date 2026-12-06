@@ -1,35 +1,32 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, ChevronRight, Circle, LoaderCircle } from "lucide-react";
 import {
-  Activity,
-  Bookmark,
-  Bot,
-  ChevronDown,
-  ChevronRight,
-  Circle,
-  CircleCheck,
-  CircleX,
-  Download,
-  Eye,
-  FlaskConical,
-  FoldVertical,
-  FolderSearch,
-  GitFork,
-  Hammer,
-  ListChecks,
-  LoaderCircle,
-  MessageSquare,
-  Search,
-  ShieldAlert,
-  Terminal,
-  TriangleAlert,
-  Waypoints,
-  Wrench,
-  X,
-  Zap,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+  AgentIcon as Bot,
+  ChatIcon as MessageSquare,
+  CheckpointIcon as Bookmark,
+  CloseIcon as X,
+  ErrorIcon as CircleX,
+  ErrorIcon as TriangleAlert,
+  ExportIcon as Download,
+  EyeIcon as Eye,
+  FolderOpenIcon as FolderSearch,
+  ForkIcon as GitFork,
+  GraphIcon as Waypoints,
+  HistoryIcon as FoldVertical,
+  SearchIcon as Search,
+  ShieldIcon as FlaskConical,
+  ShieldIcon as ShieldAlert,
+  SparkleIcon as Zap,
+  SuccessIcon as CircleCheck,
+  TasksIcon as ListChecks,
+  TerminalIcon as Terminal,
+  ToolsIcon as Hammer,
+  ToolsIcon as Wrench,
+  TrajectoryIcon as Activity,
+  type AqIconComponent as LucideIcon,
+} from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { exportTrajectoryJson, exportTrajectoryMarkdown } from "@/lib/aqvenor/export";

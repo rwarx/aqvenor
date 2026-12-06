@@ -11,7 +11,8 @@
 
 import { useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
-import { ChevronRight, Crosshair, Link2, StickyNote, Trash2, X } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { CloseIcon, LinkIcon, NoteIcon, TargetIcon, TrashIcon } from "@/components/aqvenor/icons";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import type { CanvasEdge, CanvasNode, NodeKind } from "@/lib/aqvenor/types";
@@ -243,7 +244,7 @@ export default function GraphOutlineView() {
             aria-label={t("outline.clearFilter")}
             title={t("outline.clearFilter")}
           >
-            <X size={12} />
+            <CloseIcon size={12} />
           </AqToolButton>
         )}
       </div>
@@ -340,7 +341,7 @@ export default function GraphOutlineView() {
                             title={n.note}
                             aria-label={t("canvas.note.label")}
                           >
-                            <StickyNote size={10} aria-hidden />
+                            <NoteIcon size={10} aria-hidden />
                           </span>
                         )}
                         <button
@@ -350,7 +351,7 @@ export default function GraphOutlineView() {
                           title={t("outline.jump")}
                           className="aq-focus-ring flex h-5 w-5 items-center justify-center rounded-xs text-fg-3 opacity-0 transition-all duration-100 hover:bg-surface-2 hover:text-accent group-hover/row:opacity-100 focus-visible:opacity-100"
                         >
-                          <Crosshair size={11} aria-hidden />
+                          <TargetIcon size={11} aria-hidden />
                         </button>
                       </span>
                     </div>
@@ -371,7 +372,7 @@ export default function GraphOutlineView() {
                 className="aq-focus-ring sticky top-0 z-10 flex w-full items-center gap-1.5 bg-surface-1 px-2 py-1.5 transition-colors duration-100 hover:bg-surface-hover"
                 aria-expanded={showEdges}
               >
-                <Link2 size={12} strokeWidth={2} className="shrink-0 text-fg-3" aria-hidden />
+                <LinkIcon size={12} strokeWidth={2} className="shrink-0 text-fg-3" aria-hidden />
                 <span className="aq-overline">{t("outline.edges")}</span>
                 <span className="ml-auto font-mono text-[10px] leading-none text-fg-3">
                   {edgeMatches.length}
@@ -440,7 +441,7 @@ export default function GraphOutlineView() {
                               className="flex h-4 w-4 shrink-0 items-center justify-center rounded-xs text-warning"
                               title={edge.note}
                             >
-                              <StickyNote size={10} aria-hidden />
+                              <NoteIcon size={10} aria-hidden />
                               <span className="sr-only">{t("canvas.edgenote.chipLabel")}</span>
                             </span>
                           )}
@@ -475,7 +476,7 @@ export default function GraphOutlineView() {
               className="aq-focus-ring mx-2 mt-2 mb-1.5 flex items-center gap-1.5 rounded-sm px-2 py-1.5 transition-colors duration-100 hover:bg-surface-hover"
               aria-expanded={showEdges}
             >
-              <Link2 size={12} strokeWidth={2} className="shrink-0 text-fg-3" aria-hidden />
+              <LinkIcon size={12} strokeWidth={2} className="shrink-0 text-fg-3" aria-hidden />
               <span className="aq-overline">{t("outline.edges")}</span>
               <span className="ml-auto font-mono text-[10px] leading-none text-fg-3">
                 {edges.length}
@@ -494,7 +495,7 @@ export default function GraphOutlineView() {
           aria-label={t.p("outline.bulk.title", selectedEdgeIds.length)}
         >
           <div className="mb-1.5 flex items-center gap-1.5 px-0.5">
-            <Link2 size={10} className="shrink-0 text-accent" aria-hidden />
+            <LinkIcon size={10} className="shrink-0 text-accent" aria-hidden />
             <span className="aq-overline text-accent">
               {t.p("outline.bulk.title", selectedEdgeIds.length)}
             </span>
@@ -507,7 +508,7 @@ export default function GraphOutlineView() {
               title={t("canvas.toolbar.clearSelection", selectedEdgeIds.length)}
               className="aq-focus-ring ml-auto flex h-4 w-4 items-center justify-center rounded-xs text-fg-3 transition-colors hover:bg-surface-hover hover:text-fg-1"
             >
-              <X size={10} aria-hidden />
+              <CloseIcon size={10} aria-hidden />
             </button>
           </div>
           <div className="grid grid-cols-6 gap-1" role="group" aria-label={t("canvas.edgemenu.kind")}>
@@ -540,7 +541,7 @@ export default function GraphOutlineView() {
               onClick={bulkDelete}
               className="aq-focus-ring flex h-7 flex-1 items-center justify-center gap-1.5 rounded-sm border border-line bg-surface-1 text-[11.5px] font-medium text-fg-2 transition-colors duration-100 hover:border-error/50 hover:bg-error-soft hover:text-error"
             >
-              <Trash2 size={11} aria-hidden />
+              <TrashIcon size={11} aria-hidden />
               {t("outline.bulk.delete", selectedEdgeIds.length)}
             </button>
           </div>

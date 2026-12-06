@@ -13,7 +13,7 @@ import type {
   MouseEvent as ReactMouseEvent,
 } from "react";
 import { memo } from "react";
-import { Paperclip } from "lucide-react";
+import { AttachIcon } from "@/components/aqvenor/icons";
 import type { CanvasNode, CanvasNodeStatus } from "@/lib/aqvenor/types";
 import { cn } from "@/lib/utils";
 import { StatusDot } from "@/components/aqvenor/ui";
@@ -238,7 +238,7 @@ const CanvasNodeCard = memo(function CanvasNodeCard({
           onDragStart={onDragHandleStart}
           className="aq-focus-ring absolute -bottom-2.5 -left-2.5 z-10 flex h-[22px] w-[22px] cursor-grab items-center justify-center rounded-full border border-line bg-surface-3 text-fg-2 shadow-subtle transition-colors duration-100 hover:border-line-strong hover:text-fg-1 active:cursor-grabbing"
         >
-          <Paperclip size={11} aria-hidden />
+          <AttachIcon size={11} aria-hidden />
         </span>
       )}
 

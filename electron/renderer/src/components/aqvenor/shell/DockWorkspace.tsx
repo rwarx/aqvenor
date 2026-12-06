@@ -13,7 +13,7 @@ import "@/styles/dockview-aqvenor.css";
 import { useAqvenor } from "@/lib/aqvenor/store";
 import { useT } from "@/lib/aqvenor/useT";
 import { translate } from "@/lib/aqvenor/i18n";
-import { X } from "lucide-react";
+import { CloseIcon } from "@/components/aqvenor/icons";
 import { modeDefaultSurface, surfaceAllowedInMode } from "@/lib/aqvenor/modes";
 import type { Surface, WorkMode, Locale } from "@/lib/aqvenor/types";
 import { ContextPanel } from "./ContextPanel";
@@ -129,7 +129,7 @@ function SurfacePanel(props: IDockviewPanelProps<{ surface: string; sessionId?: 
           title={t("common.close")}
           className="aq-focus-ring absolute right-1.5 top-14 z-20 flex h-6 w-6 items-center justify-center rounded-xs border border-line-faint bg-surface-2/90 text-fg-3 opacity-0 shadow-subtle backdrop-blur transition-opacity hover:bg-surface-hover hover:text-fg-1 focus-visible:opacity-100 group-hover/aq-panel:opacity-100"
         >
-          <X size={13} aria-hidden />
+          <CloseIcon size={13} aria-hidden />
         </button>
       )}
     </div>
