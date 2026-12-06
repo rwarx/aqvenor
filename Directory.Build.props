@@ -19,11 +19,11 @@
       The prerelease suffix identifies the alpha release channel used by the Electron updater.
       See CHANGELOG.md for the scope of each release.
     -->
-    <Version>0.3.5-alpha</Version>
-    <VersionPrefix>0.3.5</VersionPrefix>
-    <AssemblyVersion>0.3.5.0</AssemblyVersion>
-    <FileVersion>0.3.5.0</FileVersion>
-    <InformationalVersion>0.3.5-alpha</InformationalVersion>
+    <Version>0.3.6-alpha</Version>
+    <VersionPrefix>0.3.6</VersionPrefix>
+    <AssemblyVersion>0.3.6.0</AssemblyVersion>
+    <FileVersion>0.3.6.0</FileVersion>
+    <InformationalVersion>0.3.6-alpha</InformationalVersion>
   </PropertyGroup>
 
 </Project>

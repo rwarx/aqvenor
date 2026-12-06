@@ -13,6 +13,21 @@ Versions are also published on the
 
 ## [Unreleased]
 
+## [0.3.6-alpha] — 2026-12-06
+
+### Changed
+
+- The interface uses Aqvenor's 80-icon metallic-glass artwork across the shell, chat, canvas, workspace, files, Git, tasks, trajectory, models and settings. Icons recolour for the light theme; Lucide remains only for geometric controls such as chevrons, zoom, the pointer, the hand tool and the microphone.
+- The chat composer keeps one footer row at every reasoning level and truncates long labels instead of changing height.
+
+### Removed
+
+- The image-generation button was removed from the composer footer; `/image <prompt>` remains available.
+
+### Developer
+
+- `AQVENOR_USER_DATA` and `AQVENOR_SIDECAR_PORT` allow isolated development profiles and sidecar ports.
+
 ## [0.3.5-alpha] — 2026-12-06
 
 ### Changed
@@ -511,7 +526,8 @@ Carried into this alpha deliberately, and detailed with file references in
    UI kit that was replaced. They are not bundled, but they are a supply-chain
    surface for anyone running `npm install`.
 
-[Unreleased]: https://github.com/rwarx/aqvenor/compare/v0.3.5-alpha...HEAD
+[Unreleased]: https://github.com/rwarx/aqvenor/compare/v0.3.6-alpha...HEAD
+[0.3.6-alpha]: https://github.com/rwarx/aqvenor/compare/v0.3.5-alpha...v0.3.6-alpha
 [0.3.5-alpha]: https://github.com/rwarx/aqvenor/compare/v0.3.4-alpha...v0.3.5-alpha
 [0.3.4-alpha]: https://github.com/rwarx/aqvenor/compare/v0.3.3-alpha...v0.3.4-alpha
 [0.3.3-alpha]: https://github.com/rwarx/aqvenor/compare/v0.3.2-alpha...v0.3.3-alpha
